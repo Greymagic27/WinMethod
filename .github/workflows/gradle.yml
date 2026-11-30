@@ -21,6 +21,6 @@ jobs:
         with:
           gradle-version: nightly
       - name: Set up virtual audio device
-        uses: LABSN/sound-ci-helpers@v1.0.4
+        uses: LABSN/sound-ci-helpers@v1.0.5
       - name: Build with Gradle
         run: gradle build
