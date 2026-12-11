@@ -27,6 +27,7 @@ public interface Commdlg {
     /// Receives notification messages sent from the dialog box. The function also receives messages for any additional controls that you defined by specifying a child dialogue template
     interface LPOFNHOOKPROC extends Callback {
         /// Processes the specified notification message
+        ///
         /// @param unnamedParam1 A handle to the child dialog box of the Open or Save As dialog box. Use the {@link io.github.greymagic27.win_method.platform.User32#GetParent(HWND)} function to get the handle to the Open or Save As dialog box
         /// @param unnamedParam2 The identifier of the message being received
         /// @param unnamedParam3 Additional information about the message. The exact meaning depends on the value of the unnamedParam2 parameter

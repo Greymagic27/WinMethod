@@ -80,7 +80,7 @@ public interface GDI32 extends Library {
     /// @return If the function succeeds, the return value is nonzero. If the specified handle is not valid or is currently selected into a DC, the return value is zero
     BOOL DeleteObject(HGDIOBJ ho);
 
-    /// The TextOut function writes a character string at the specified location, using the currently selected font, background color, and text color
+    /// The TextOut function writes a character string at the specified location, using the currently selected font, background colour, and text colour
     ///
     /// @param hdc      A handle to the device context
     /// @param x        The x-coordinate, in logical coordinates, of the reference point that the system uses to align the string
