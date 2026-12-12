@@ -3,6 +3,7 @@ package io.github.greymagic27.win_method.types;
 import org.junit.jupiter.api.Test;
 
 import static io.github.greymagic27.win_method.types.WinBase.CREATE_NO_WINDOW;
+import static io.github.greymagic27.win_method.types.WinBase.GHND;
 import static io.github.greymagic27.win_method.types.WinBase.HANDLE_FLAG_INHERIT;
 import static io.github.greymagic27.win_method.types.WinBase.INFINITE;
 import static io.github.greymagic27.win_method.types.WinBase.STARTF_USESTDHANDLES;
@@ -18,5 +19,6 @@ class WinBaseTest {
         assertEquals(0x00000100, STARTF_USESTDHANDLES);
         assertEquals(0x08000000, CREATE_NO_WINDOW);
         assertEquals(0xffffffff, INFINITE);
+        assertEquals(0x0042, GHND);
     }
 }

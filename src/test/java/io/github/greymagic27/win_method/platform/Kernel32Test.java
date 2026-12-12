@@ -1,12 +1,15 @@
 package io.github.greymagic27.win_method.platform;
 
+import io.github.greymagic27.win_method.BaseTsd.SIZE_T;
 import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.Memory;
 import io.github.greymagic27.win_method.WinDef.BOOL;
+import io.github.greymagic27.win_method.WinDef.HGLOBAL;
 import io.github.greymagic27.win_method.WinDef.HMODULE;
 import io.github.greymagic27.win_method.WinDef.LPCVOID;
 import io.github.greymagic27.win_method.WinDef.LPDWORD;
 import io.github.greymagic27.win_method.WinDef.LPVOID;
+import io.github.greymagic27.win_method.WinDef.UINT;
 import io.github.greymagic27.win_method.WinNT.HANDLE;
 import io.github.greymagic27.win_method.WinNT.LPCWSTR;
 import io.github.greymagic27.win_method.WinNT.LPWSTR;
@@ -15,6 +18,7 @@ import io.github.greymagic27.win_method.types.MinWinBase;
 import io.github.greymagic27.win_method.types.ProcessThreadsApi;
 import io.github.greymagic27.win_method.types.WinBase;
 import java.io.IOException;
+import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -311,6 +315,76 @@ class Kernel32Test {
         assertFalse(Files.exists(directory));
         removeResult = kernel32.RemoveDirectoryW(new LPCWSTR(directory.toString()));
         assertFalse(removeResult.booleanValue());
+    }
+
+    @Test
+    void testGlobalAlloc() {
+        HGLOBAL hMem = kernel32.GlobalAlloc(new UINT(0), new SIZE_T(64));
+        assertNotNull(hMem);
+        assertFalse(hMem.isNull());
+        try {
+            MemorySegment buffer = hMem.segment.reinterpret(8);
+            byte[] expected = {1, 2, 3, 4, 5, 6, 7, 8};
+            buffer.copyFrom(MemorySegment.ofArray(expected));
+            assertArrayEquals(expected, buffer.toArray(ValueLayout.JAVA_BYTE));
+        } finally {
+            kernel32.GlobalFree(hMem);
+        }
+    }
+
+    @Test
+    void testGlobalFree() {
+        HGLOBAL hMem = Kernel32.INSTANCE.GlobalAlloc(new UINT(0), new SIZE_T(64));
+        assertNotNull(hMem);
+        assertFalse(hMem.isNull());
+        HGLOBAL result = kernel32.GlobalFree(hMem);
+        assertNotNull(result);
+        assertTrue(result.isNull());
+    }
+
+    @Test
+    void testGlobalLock() {
+        HGLOBAL hMem = Kernel32.INSTANCE.GlobalAlloc(new UINT(0), new SIZE_T(64));
+        assertNotNull(hMem);
+        assertFalse(hMem.isNull());
+        try {
+            LPVOID pointer = kernel32.GlobalLock(hMem);
+            assertNotNull(pointer);
+            assertFalse(pointer.isNull());
+            assertTrue(pointer.segment.address() != 0);
+        } finally {
+            kernel32.GlobalFree(hMem);
+        }
+    }
+
+    @Test
+    void testGlobalUnlock() {
+        HGLOBAL hMem = Kernel32.INSTANCE.GlobalAlloc(new UINT(0), new SIZE_T(64));
+        assertNotNull(hMem);
+        assertFalse(hMem.isNull());
+        try {
+            LPVOID pointer = kernel32.GlobalLock(hMem);
+            assertNotNull(pointer);
+            assertFalse(pointer.isNull());
+            BOOL result = kernel32.GlobalUnlock(hMem);
+            assertFalse(result.booleanValue());
+            assertEquals(0, kernel32.GetLastError());
+        } finally {
+            kernel32.GlobalFree(hMem);
+        }
+    }
+
+    @Test
+    void testGlobalSize() {
+        HGLOBAL hMem = kernel32.GlobalAlloc(new UINT(0), new SIZE_T(64));
+        assertNotNull(hMem);
+        assertFalse(hMem.isNull());
+        try {
+            SIZE_T actual = kernel32.GlobalSize(hMem);
+            assertEquals(64, actual.longValue());
+        } finally {
+            kernel32.GlobalFree(hMem);
+        }
     }
 
     private HANDLE openTestFile() {

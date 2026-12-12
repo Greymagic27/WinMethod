@@ -19,4 +19,6 @@ public interface WinBase {
     int CREATE_NO_WINDOW = 0x08000000;
     /// Infinite timeout
     int INFINITE = 0xffffffff;
+    /// Combines GMEM_MOVEABLE and GMEM_ZEROINIT
+    int GHND = 0x0042;
 }

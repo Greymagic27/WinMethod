@@ -2,9 +2,11 @@ package io.github.greymagic27.win_method;
 
 import io.github.greymagic27.win_method.BaseTsd.DWORD_PTR;
 import io.github.greymagic27.win_method.BaseTsd.LONG_PTR;
+import io.github.greymagic27.win_method.BaseTsd.SIZE_T;
 import io.github.greymagic27.win_method.BaseTsd.UINT_PTR;
 import io.github.greymagic27.win_method.BaseTsd.ULONG_PTR;
 import io.github.greymagic27.win_method.IntSafe.DWORD;
+import io.github.greymagic27.win_method.ShellApi.HDROP;
 import io.github.greymagic27.win_method.WinDef.ATOM;
 import io.github.greymagic27.win_method.WinDef.BOOL;
 import io.github.greymagic27.win_method.WinDef.BYTE;
@@ -14,6 +16,7 @@ import io.github.greymagic27.win_method.WinDef.HCURSOR;
 import io.github.greymagic27.win_method.WinDef.HDC;
 import io.github.greymagic27.win_method.WinDef.HFONT;
 import io.github.greymagic27.win_method.WinDef.HGDIOBJ;
+import io.github.greymagic27.win_method.WinDef.HGLOBAL;
 import io.github.greymagic27.win_method.WinDef.HICON;
 import io.github.greymagic27.win_method.WinDef.HINSTANCE;
 import io.github.greymagic27.win_method.WinDef.HKEY;
@@ -73,7 +76,7 @@ class TypeMapperTest {
         for (Class<?> type : List.of(int.class, Integer.class, LONG.class, UINT.class, DWORD.class, COLORREF.class, LCID.class, HRESULT.class)) {
             assertEquals(JAVA_INT, TypeMapper.layoutMappings(type));
         }
-        for (Class<?> type : List.of(long.class, Long.class, LRESULT.class, LPARAM.class, WPARAM.class, UINT_PTR.class, ULONG_PTR.class, LONG_PTR.class, DWORD_PTR.class, ULONG.class, ULONGLONG.class)) {
+        for (Class<?> type : List.of(long.class, Long.class, LRESULT.class, LPARAM.class, WPARAM.class, UINT_PTR.class, ULONG_PTR.class, LONG_PTR.class, DWORD_PTR.class, ULONG.class, ULONGLONG.class, SIZE_T.class)) {
             assertEquals(ValueLayout.JAVA_LONG, TypeMapper.layoutMappings(type));
         }
         for (Class<?> type : List.of(short.class, Short.class, WORD.class, ATOM.class, SHORT.class, USHORT.class)) {
@@ -100,7 +103,7 @@ class TypeMapperTest {
         for (Class<?> type : List.of(String.class, Pointer.class, Structure.class, HANDLE.class, LPVOID.class, LPWSTR.class, LPCWSTR.class, LPDWORD.class, PVOID.class, LPCVOID.class, LPBYTE.class, PHANDLE.class, PCWSTR.class, PULONG.class, PCSTR.class, PUCHAR.class, LPSTR.class)) {
             assertEquals(ValueLayout.ADDRESS, TypeMapper.layoutMappings(type));
         }
-        for (Class<?> type : List.of(HWND.class, HDC.class, HBRUSH.class, HICON.class, HCURSOR.class, HINSTANCE.class, HMENU.class, HGDIOBJ.class, HKEY.class, HFONT.class)) {
+        for (Class<?> type : List.of(HWND.class, HDC.class, HBRUSH.class, HICON.class, HCURSOR.class, HINSTANCE.class, HMENU.class, HGDIOBJ.class, HKEY.class, HFONT.class, HDROP.class, HGLOBAL.class)) {
             assertEquals(ValueLayout.ADDRESS, TypeMapper.layoutMappings(type));
         }
     }
@@ -1040,6 +1043,54 @@ class TypeMapperTest {
     }
 
     @Test
+    void testToNative_HDROP() {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment segment = arena.allocate(8);
+            HDROP hdrop = new HDROP(segment);
+            Object result = TypeMapper.toNative(hdrop, HDROP.class, arena);
+            assertEquals(segment, result);
+        }
+    }
+
+    @Test
+    void testToNative_HDROPNull() {
+        try (Arena arena = Arena.ofConfined()) {
+            assertEquals(MemorySegment.NULL, TypeMapper.toNative(null, HDROP.class, arena));
+        }
+    }
+
+    @Test
+    void testToNative_HGLOBAL() {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment segment = arena.allocate(8);
+            HGLOBAL hglobal = new HGLOBAL(segment);
+            assertEquals(segment, TypeMapper.toNative(hglobal, HGLOBAL.class, arena));
+        }
+    }
+
+    @Test
+    void testToNative_HGLOBALNull() {
+        try (Arena arena = Arena.ofConfined()) {
+            assertEquals(MemorySegment.NULL, TypeMapper.toNative(null, HGLOBAL.class, arena));
+        }
+    }
+
+    @Test
+    void testToNative_SIZE_T() {
+        try (Arena arena = Arena.ofConfined()) {
+            SIZE_T size = new SIZE_T(4096L);
+            assertEquals(4096L, TypeMapper.toNative(size, SIZE_T.class, arena));
+        }
+    }
+
+    @Test
+    void testToNative_SIZE_T_Null() {
+        try (Arena arena = Arena.ofConfined()) {
+            assertNull(TypeMapper.toNative(null, SIZE_T.class, arena));
+        }
+    }
+
+    @Test
     void testFromNative_Pointer() {
         MemorySegment segment = MemorySegment.NULL;
         Object result = TypeMapper.fromNative(segment, Pointer.class);
@@ -1485,6 +1536,29 @@ class TypeMapperTest {
         Object result = TypeMapper.fromNative(segment, LPSTR.class);
         assertInstanceOf(LPSTR.class, result);
         assertEquals(0x1234L, ((LPSTR) result).segment.address());
+    }
+
+    @Test
+    void testFromNative_HDROP() {
+        MemorySegment segment = MemorySegment.ofAddress(0x5678);
+        Object result = TypeMapper.fromNative(segment, HDROP.class);
+        assertInstanceOf(HDROP.class, result);
+        assertEquals(0x5678L, ((HDROP) result).segment.address());
+    }
+
+    @Test
+    void testFromNative_HGLOBAL() {
+        MemorySegment segment = MemorySegment.ofAddress(0x5678);
+        Object result = TypeMapper.fromNative(segment, HGLOBAL.class);
+        assertInstanceOf(HGLOBAL.class, result);
+        assertEquals(0x5678L, ((HGLOBAL) result).segment.address());
+    }
+
+    @Test
+    void testFromNative_SIZE_T() {
+        Object result = TypeMapper.fromNative(4096L, SIZE_T.class);
+        assertInstanceOf(SIZE_T.class, result);
+        assertEquals(4096L, ((SIZE_T) result).longValue());
     }
 
     @Test

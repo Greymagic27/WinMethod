@@ -161,6 +161,7 @@ import static io.github.greymagic27.win_method.types.WinUser.WM_CLOSE;
 import static io.github.greymagic27.win_method.types.WinUser.WM_COMMAND;
 import static io.github.greymagic27.win_method.types.WinUser.WM_CREATE;
 import static io.github.greymagic27.win_method.types.WinUser.WM_DESTROY;
+import static io.github.greymagic27.win_method.types.WinUser.WM_DROPFILES;
 import static io.github.greymagic27.win_method.types.WinUser.WM_ERASEBKGND;
 import static io.github.greymagic27.win_method.types.WinUser.WM_KEYDOWN;
 import static io.github.greymagic27.win_method.types.WinUser.WM_LBUTTONDOWN;
@@ -231,6 +232,7 @@ class WinUserTest {
         assertEquals(0x0201, WM_LBUTTONDOWN);
         assertEquals(0x0200, WM_MOUSEMOVE);
         assertEquals(0x0202, WM_LBUTTONUP);
+        assertEquals(0x0233, WM_DROPFILES);
     }
 
     @Test

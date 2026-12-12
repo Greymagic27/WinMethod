@@ -1,12 +1,15 @@
 package io.github.greymagic27.win_method.platform;
 
+import io.github.greymagic27.win_method.BaseTsd.SIZE_T;
 import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.Library;
 import io.github.greymagic27.win_method.WinDef.BOOL;
+import io.github.greymagic27.win_method.WinDef.HGLOBAL;
 import io.github.greymagic27.win_method.WinDef.HMODULE;
 import io.github.greymagic27.win_method.WinDef.LPCVOID;
 import io.github.greymagic27.win_method.WinDef.LPDWORD;
 import io.github.greymagic27.win_method.WinDef.LPVOID;
+import io.github.greymagic27.win_method.WinDef.UINT;
 import io.github.greymagic27.win_method.WinNT.HANDLE;
 import io.github.greymagic27.win_method.WinNT.LPCWSTR;
 import io.github.greymagic27.win_method.WinNT.LPWSTR;
@@ -145,6 +148,12 @@ public interface Kernel32 extends Library {
     /// @return If the function succeeds, the return value is nonzero. If the function fails, the return value is zero
     BOOL RemoveDirectoryW(LPCWSTR lpPathName);
 
+    /// Decrements the lock count associated with a memory object that was allocated with GMEM_MOVEABLE. This function has no effect on memory objects allocated with GMEM_FIXED
+    ///
+    /// @param hMem A handle to the global memory object. This handle is returned by either the {[#GlobalAlloc(UINT, SIZE_T)]} or GlobalReAlloc function
+    /// @return If the memory object is still locked after decrementing the lock count, the return value is a nonzero value. If the function fails, the return value is zero and {@link #GetLastError()} returns a value other than NO_ERROR
+    BOOL GlobalUnlock(HGLOBAL hMem);
+
     /// Retrieves the size of the specified file, in bytes
     ///
     /// @param hFile          A {@link HANDLE} to the file
@@ -158,6 +167,31 @@ public interface Kernel32 extends Library {
     /// @param dwMilliseconds The time-out interval, in millisecond
     /// @return If the function succeeds, the return value indicates the event that caused the function to return. It can be one of [the following values](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject)
     DWORD WaitForSingleObject(HANDLE hHandle, DWORD dwMilliseconds);
+
+    /// Locks a global memory object and returns a pointer to the first byte of the object's memory block
+    ///
+    /// @param hMem A handle to the global memory object. This handle is returned by either the {[#GlobalAlloc(UINT, SIZE_T)]} or GlobalReAlloc function
+    /// @return If the function succeeds, the return value is a pointer to the first byte of the memory block. If the function fails, the return value is NULL
+    LPVOID GlobalLock(HGLOBAL hMem);
+
+    /// Allocates the specified number of bytes from the heap
+    ///
+    /// @param uFlags  The memory allocation attributes. If zero is specified, the default is GMEM_FIXED. This parameter can be one or more of [the following values](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-globalalloc)
+    /// @param dwBytes The number of bytes to allocate. If this parameter is zero and the uFlags parameter specifies GMEM_MOVEABLE, the function returns a handle to a memory object that is marked as discarded
+    /// @return If the function succeeds, the return value is a handle to the newly allocated memory object. If the function fails, the return value is NULL
+    HGLOBAL GlobalAlloc(UINT uFlags, SIZE_T dwBytes);
+
+    /// Frees the specified global memory object and invalidates its handle
+    ///
+    /// @param hMem A handle to the global memory object. This handle is returned by either the {@link #GlobalAlloc(UINT, SIZE_T)} or GlobalReAlloc function. It is not safe to free memory allocated with LocalAlloc
+    /// @return If the function succeeds, the return value is NULL. If the function fails, the return value is equal to a handle to the global memory object
+    HGLOBAL GlobalFree(HGLOBAL hMem);
+
+    /// Retrieves the current size of the specified global memory object, in bytes
+    ///
+    /// @param hMem A handle to the global memory object. This handle is returned by either the {[#GlobalAlloc(UINT, SIZE_T)]} or GlobalReAlloc function
+    /// @return If the function succeeds, the return value is the size of the specified global memory object, in bytes. If the specified handle is not valid or if the object has been discarded, the return value is zero
+    SIZE_T GlobalSize(HGLOBAL hMem);
 
     /// Retrieves the process identifier of the calling process
     ///
