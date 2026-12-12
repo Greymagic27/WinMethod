@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import static io.github.greymagic27.win_method.types.Commdlg.OFN_FILEMUSTEXIST;
 import static io.github.greymagic27.win_method.types.Commdlg.OFN_NOCHANGEDIR;
+import static io.github.greymagic27.win_method.types.Commdlg.OFN_OVERWRITEPROMPT;
 import static io.github.greymagic27.win_method.types.Commdlg.OFN_PATHMUSTEXIST;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -28,6 +29,7 @@ class CommdlgTest {
         assertEquals(0x00001000, OFN_FILEMUSTEXIST);
         assertEquals(0x00000800, OFN_PATHMUSTEXIST);
         assertEquals(0x00000008, OFN_NOCHANGEDIR);
+        assertEquals(0x00000002, OFN_OVERWRITEPROMPT);
     }
 
     @Test

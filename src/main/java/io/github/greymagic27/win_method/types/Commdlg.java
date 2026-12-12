@@ -23,6 +23,8 @@ public interface Commdlg {
     int OFN_PATHMUSTEXIST = 0x00000800;
     /// Restores the current directory to its original value if the user changed the directory while searching for files
     int OFN_NOCHANGEDIR = 0x00000008;
+    /// Causes the Save As dialog box to generate a message box if the selected file already exists. The user must confirm whether to overwrite the file
+    int OFN_OVERWRITEPROMPT = 0x00000002;
 
     /// Receives notification messages sent from the dialog box. The function also receives messages for any additional controls that you defined by specifying a child dialogue template
     interface LPOFNHOOKPROC extends Callback {
