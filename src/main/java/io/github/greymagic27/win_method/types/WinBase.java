@@ -2,6 +2,7 @@ package io.github.greymagic27.win_method.types;
 
 import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.WinDef.BOOL;
+import io.github.greymagic27.win_method.WinDef.HGLOBAL;
 import io.github.greymagic27.win_method.WinDef.LPVOID;
 import io.github.greymagic27.win_method.WinNT.LPCWSTR;
 import io.github.greymagic27.win_method.WinNT.LPWSTR;
@@ -21,4 +22,10 @@ public interface WinBase {
     int INFINITE = 0xffffffff;
     /// Combines GMEM_MOVEABLE and GMEM_ZEROINIT
     int GHND = 0x0042;
+    /// Allocates movable memory. Memory blocks are never moved in physical memory, but they can be moved within the default heap.
+    /// The return value is a handle to the memory object. To translate the handle into a pointer, use the {@link io.github.greymagic27.win_method.platform.Kernel32#GlobalLock(HGLOBAL)} function
+    /// This value cannot be combined with {@link #GMEM_FIXED}
+    int GMEM_MOVEABLE = 0x0002;
+    /// Allocates fixed memory. The return value is a pointer
+    int GMEM_FIXED = 0x0000;
 }

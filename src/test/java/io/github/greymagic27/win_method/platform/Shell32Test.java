@@ -42,7 +42,7 @@ class Shell32Test {
             LPVOID memory = kernel32.GlobalLock(hglobal);
             assertFalse(memory.isNull());
             locked = true;
-            MemorySegment segment = memory.segment;
+            MemorySegment segment = memory.segment.reinterpret(headerSize + fileList.length);
             segment.set(ValueLayout.JAVA_INT, 0, headerSize);
             segment.set(ValueLayout.JAVA_INT, 4, 0);
             segment.set(ValueLayout.JAVA_INT, 8, 0);
@@ -102,7 +102,8 @@ class Shell32Test {
         try (Memory buffer = new Memory(5 * 2)) {
             UINT copied = shell32.DragQueryFileW(hDrop, new UINT(0), new LPWSTR(buffer.segment), new UINT(5));
             assertEquals(4, copied.intValue());
-            assertEquals("t", buffer.getWideString(0));
+            assertEquals("test", buffer.getWideString(0));
+            assertEquals(0, buffer.segment.get(ValueLayout.JAVA_SHORT, 8));
         } finally {
             shell32.DragFinish(hDrop);
         }

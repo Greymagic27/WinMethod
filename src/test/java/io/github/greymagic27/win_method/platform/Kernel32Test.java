@@ -319,7 +319,7 @@ class Kernel32Test {
 
     @Test
     void testGlobalAlloc() {
-        HGLOBAL hMem = kernel32.GlobalAlloc(new UINT(0), new SIZE_T(64));
+        HGLOBAL hMem = kernel32.GlobalAlloc(new UINT(WinBase.GMEM_FIXED), new SIZE_T(64));
         assertNotNull(hMem);
         assertFalse(hMem.isNull());
         try {
@@ -334,7 +334,7 @@ class Kernel32Test {
 
     @Test
     void testGlobalFree() {
-        HGLOBAL hMem = Kernel32.INSTANCE.GlobalAlloc(new UINT(0), new SIZE_T(64));
+        HGLOBAL hMem = Kernel32.INSTANCE.GlobalAlloc(new UINT(WinBase.GMEM_FIXED), new SIZE_T(64));
         assertNotNull(hMem);
         assertFalse(hMem.isNull());
         HGLOBAL result = kernel32.GlobalFree(hMem);
@@ -344,7 +344,7 @@ class Kernel32Test {
 
     @Test
     void testGlobalLock() {
-        HGLOBAL hMem = Kernel32.INSTANCE.GlobalAlloc(new UINT(0), new SIZE_T(64));
+        HGLOBAL hMem = Kernel32.INSTANCE.GlobalAlloc(new UINT(WinBase.GMEM_FIXED), new SIZE_T(64));
         assertNotNull(hMem);
         assertFalse(hMem.isNull());
         try {
@@ -359,15 +359,18 @@ class Kernel32Test {
 
     @Test
     void testGlobalUnlock() {
-        HGLOBAL hMem = Kernel32.INSTANCE.GlobalAlloc(new UINT(0), new SIZE_T(64));
+        HGLOBAL hMem = kernel32.GlobalAlloc(new UINT(WinBase.GMEM_MOVEABLE), new SIZE_T(64));
         assertNotNull(hMem);
         assertFalse(hMem.isNull());
         try {
             LPVOID pointer = kernel32.GlobalLock(hMem);
             assertNotNull(pointer);
             assertFalse(pointer.isNull());
-            BOOL result = kernel32.GlobalUnlock(hMem);
-            assertFalse(result.booleanValue());
+            assertFalse(kernel32.GlobalLock(hMem).isNull());
+            assertFalse(kernel32.GlobalLock(hMem).isNull());
+            assertTrue(kernel32.GlobalUnlock(hMem).booleanValue());
+            assertTrue(kernel32.GlobalUnlock(hMem).booleanValue());
+            assertFalse(kernel32.GlobalUnlock(hMem).booleanValue());
             assertEquals(0, kernel32.GetLastError());
         } finally {
             kernel32.GlobalFree(hMem);
@@ -376,7 +379,7 @@ class Kernel32Test {
 
     @Test
     void testGlobalSize() {
-        HGLOBAL hMem = kernel32.GlobalAlloc(new UINT(0), new SIZE_T(64));
+        HGLOBAL hMem = kernel32.GlobalAlloc(new UINT(WinBase.GMEM_FIXED), new SIZE_T(64));
         assertNotNull(hMem);
         assertFalse(hMem.isNull());
         try {

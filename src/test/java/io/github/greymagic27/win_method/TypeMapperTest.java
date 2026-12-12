@@ -1086,7 +1086,7 @@ class TypeMapperTest {
     @Test
     void testToNative_SIZE_T_Null() {
         try (Arena arena = Arena.ofConfined()) {
-            assertNull(TypeMapper.toNative(null, SIZE_T.class, arena));
+            assertEquals(0L, TypeMapper.toNative(null, SIZE_T.class, arena));
         }
     }
 

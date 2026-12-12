@@ -150,8 +150,8 @@ public interface Kernel32 extends Library {
 
     /// Decrements the lock count associated with a memory object that was allocated with GMEM_MOVEABLE. This function has no effect on memory objects allocated with GMEM_FIXED
     ///
-    /// @param hMem A handle to the global memory object. This handle is returned by either the {[#GlobalAlloc(UINT, SIZE_T)]} or GlobalReAlloc function
-    /// @return If the memory object is still locked after decrementing the lock count, the return value is a nonzero value. If the function fails, the return value is zero and {@link #GetLastError()} returns a value other than NO_ERROR
+    /// @param hMem A handle to the global memory object. This handle is returned by either the {@link #GlobalAlloc(UINT, SIZE_T)} or GlobalReAlloc function
+    /// @return If the memory object is still locked after decrementing the lock count, the return value is nonzero. If the memory object is unlocked after decrementing the lock count, the return value is zero and {@link #GetLastError()} returns NO_ERROR. If the function fails, the return value is zero and {@link #GetLastError()} returns a value other than NO_ERROR
     BOOL GlobalUnlock(HGLOBAL hMem);
 
     /// Retrieves the size of the specified file, in bytes

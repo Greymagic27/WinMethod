@@ -4,7 +4,8 @@ import io.github.greymagic27.win_method.WinNT.HANDLE;
 import java.lang.foreign.MemorySegment;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HDropTest {
 
