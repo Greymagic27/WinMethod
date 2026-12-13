@@ -62,6 +62,8 @@ class User32Test {
     void tearDown() {
         user32.ReleaseDC(window, hdc);
         user32.DestroyWindow(window);
+        user32.DestroyMenu(menu);
+        user32.DestroyMenu(popupMenu);
     }
 
     @Test
@@ -618,5 +620,46 @@ class User32Test {
             user32.ReleaseCapture();
             user32.DestroyWindow(window1);
         }
+    }
+
+    @Test
+    void testGetMenu() {
+        assertNotNull(menu);
+        assertNotEquals(0, menu.segment.address());
+        try {
+            assertTrue(user32.AppendMenuW(menu, new UINT(WinUser.MF_STRING), new UINT_PTR(1001), new LPCWSTR("Test")).booleanValue());
+            assertTrue(user32.SetMenu(window, menu).booleanValue());
+            HMENU result = user32.GetMenu(window);
+            assertNotNull(result);
+            assertEquals(menu.segment.address(), result.segment.address());
+        } finally {
+            user32.SetMenu(window, null);
+        }
+    }
+
+    @Test
+    void testGetMenuItemCount() {
+        assertNotNull(menu);
+        assertNotEquals(0, menu.segment.address());
+        assertEquals(0, user32.GetMenuItemCount(menu));
+        assertTrue(user32.AppendMenuW(menu, new UINT(WinUser.MF_STRING), new UINT_PTR(1001), new LPCWSTR("Test")).booleanValue());
+        assertEquals(1, user32.GetMenuItemCount(menu));
+        assertTrue(user32.AppendMenuW(menu, new UINT(WinUser.MF_STRING), new UINT_PTR(1001), new LPCWSTR("Test2")).booleanValue());
+        assertEquals(2, user32.GetMenuItemCount(menu));
+    }
+
+    @Test
+    void testDeleteMenu() {
+        assertNotNull(menu);
+        assertNotEquals(0, menu.segment.address());
+        assertTrue(user32.AppendMenuW(menu, new UINT(WinUser.MF_STRING), new UINT_PTR(1001), new LPCWSTR("Test")).booleanValue());
+        assertTrue(user32.AppendMenuW(menu, new UINT(WinUser.MF_STRING), new UINT_PTR(1002), new LPCWSTR("Test2")).booleanValue());
+        assertEquals(2, user32.GetMenuItemCount(menu));
+        BOOL result = user32.DeleteMenu(menu, new UINT(0), new UINT(WinUser.MF_BYPOSITION));
+        assertTrue(result.booleanValue());
+        assertEquals(1, user32.GetMenuItemCount(menu));
+        result = user32.DeleteMenu(menu, new UINT(0), new UINT(WinUser.MF_BYPOSITION));
+        assertTrue(result.booleanValue());
+        assertEquals(0, user32.GetMenuItemCount(menu));
     }
 }

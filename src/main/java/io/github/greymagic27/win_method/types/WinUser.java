@@ -82,38 +82,30 @@ public interface WinUser {
     int WM_CHAR = 0x0102;
     /// Used to define private messages for use by private window classes, usually of the form WM_USER+x, where x is an integer value
     int WM_USER = 0x0400;
-
     /// You send the WM_SETREDRAW message to a window to allow changes in that window to be redrawn, or to prevent changes in that window from being redrawn
     int WM_SETREDRAW = 0x000B;
-
     /// Posted to the installing thread's message queue when a timer expires. The message is posted by the {@link User32#GetMessageW(MSG, HWND, UINT, UINT)} or {@link User32#PeekMessageW(MSG, HWND, UINT, UINT, UINT)} function
     int WM_TIMER = 0x0113;
-
     /// Sent when the window background must be erased (for example, when a window is resized). The message is sent to prepare an invalidated portion of a window for painting
     int WM_ERASEBKGND = 0x0014;
-
     /// Posted when the user presses the left mouse button while the cursor is in the client area of a window. If the mouse is not captured, the message is posted to the window beneath the cursor. Otherwise, the message is posted to the window that has captured the mouse
     int WM_LBUTTONDOWN = 0x0201;
-
     /// Posted to a window when the cursor moves. If the mouse is not captured, the message is posted to the window that contains the cursor. Otherwise, the message is posted to the window that has captured the mouse
     int WM_MOUSEMOVE = 0x0200;
-
     /// Posted when the user releases the left mouse button while the cursor is in the client area of a window. If the mouse is not captured, the message is posted to the window beneath the cursor. Otherwise, the message is posted to the window that has captured the mouse
     int WM_LBUTTONUP = 0x0202;
-
     /// Sent when the user drops a file on the window of an application that has registered itself as a recipient of dropped files
     int WM_DROPFILES = 0x0233;
-
+    /// Sent when a drop-down menu or submenu is about to become active. This allows an application to modify the menu before it is displayed, without changing the entire menu
+    int WM_INITMENUPOPUP = 0x0117;
     /// Activates the window and displays it in its current size and position
     int SW_SHOW = 5;
     /// Hides the window and activates another window
     int SW_HIDE = 0;
-
     /// The width of the screen of the primary display monitor, in pixels
     int SM_CXSCREEN = 0;
     /// The height of the screen of the primary display monitor, in pixels
     int SM_CYSCREEN = 1;
-
     /// Retains the current Z order
     int SWP_NOZORDER = 0x0004;
 
@@ -123,6 +115,10 @@ public interface WinUser {
     int MF_POPUP = 0x00000010;
     /// Draws a horizontal dividing line
     int MF_SEPARATOR = 0x00000800;
+    /// Indicates that the uPosition parameter gives the zero-based relative position of the menu item
+    int MF_BYPOSITION = new LONG(0x00000400).intValue();
+    /// Places a check mark next to the item. If your application provides check-mark bitmaps (see the SetMenuItemBitmaps function), this flag displays a selected bitmap next to the menu item
+    int MF_CHECKED = new LONG(0x00000008).intValue();
 
     /// The message box contains one push button: OK. This is the default
     int MB_OK = 0x00000000;

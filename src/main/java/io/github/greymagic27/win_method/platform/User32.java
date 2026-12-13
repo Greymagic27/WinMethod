@@ -213,6 +213,14 @@ public interface User32 extends Library {
     /// @return If the function succeeds, the return value is nonzero. If the function fails, the return value is zero
     BOOL ReleaseCapture();
 
+    /// Deletes an item from the specified menu. If the menu item opens a menu or submenu, this function destroys the handle to the menu or submenu and frees the memory used by the menu or submenu
+    ///
+    /// @param hMenu A handle to the menu to be changed
+    /// @param uPosition The menu item to be deleted, as determined by the uFlags parameter
+    /// @param uFlags Indicates how the uPosition parameter is interpreted. This parameter must be one of [the following values](https://learn.microsoft.com/en-gb/windows/win32/api/winuser/nf-winuser-deletemenu)
+    /// @return If the function succeeds, the return value is nonzero. If the function fails, the return value is zero
+    BOOL DeleteMenu(HMENU hMenu, UINT uPosition, UINT uFlags);
+
     /// Retrieves the specified system metric or system configuration setting
     ///
     /// @param nIndex System metric or configuration setting to be retrieved
@@ -256,6 +264,12 @@ public interface User32 extends Library {
     /// @param hWnd A {@link io.github.greymagic27.win_method.WinNT.HANDLE} to the window or control
     /// @return If the function succeeds, the return value is the length, in characters, of the text. If the window has no text, the return value is zero
     int GetWindowTextLengthW(HWND hWnd);
+
+    /// Determines the number of items in the specified menu
+    ///
+    /// @param hMenu A handle to the menu to be examined
+    /// @return If the function succeeds, the return value specifies the number of items in the menu. If the function fails, the return value is -1
+    int GetMenuItemCount(HMENU hMenu);
 
     /// Calls the default window procedure to provide default processing for any window messages that an application does not process
     ///
@@ -320,6 +334,12 @@ public interface User32 extends Library {
     ///
     /// @return If the function succeeds, the return value is a {@link io.github.greymagic27.win_method.WinNT.HANDLE} to the newly created menu. If the function fails, the return value is NULL
     HMENU CreatePopupMenu();
+
+    /// Retrieves a handle to the menu assigned to the specified window
+    ///
+    /// @param hwnd A handle to the window whose menu handle is to be retrieved
+    /// @return The return value is a handle to the menu. If the specified window has no menu, the return value is NULL. If the window is a child window, the return value is undefined
+    HMENU GetMenu(HWND hwnd);
 
     /// Retrieves the status of the specified key
     ///

@@ -54,6 +54,8 @@ import static io.github.greymagic27.win_method.types.WinUser.MB_ERRORICON;
 import static io.github.greymagic27.win_method.types.WinUser.MB_ICONWARNING;
 import static io.github.greymagic27.win_method.types.WinUser.MB_OK;
 import static io.github.greymagic27.win_method.types.WinUser.MB_YESNO;
+import static io.github.greymagic27.win_method.types.WinUser.MF_BYPOSITION;
+import static io.github.greymagic27.win_method.types.WinUser.MF_CHECKED;
 import static io.github.greymagic27.win_method.types.WinUser.MF_POPUP;
 import static io.github.greymagic27.win_method.types.WinUser.MF_SEPARATOR;
 import static io.github.greymagic27.win_method.types.WinUser.MF_STRING;
@@ -163,6 +165,7 @@ import static io.github.greymagic27.win_method.types.WinUser.WM_CREATE;
 import static io.github.greymagic27.win_method.types.WinUser.WM_DESTROY;
 import static io.github.greymagic27.win_method.types.WinUser.WM_DROPFILES;
 import static io.github.greymagic27.win_method.types.WinUser.WM_ERASEBKGND;
+import static io.github.greymagic27.win_method.types.WinUser.WM_INITMENUPOPUP;
 import static io.github.greymagic27.win_method.types.WinUser.WM_KEYDOWN;
 import static io.github.greymagic27.win_method.types.WinUser.WM_LBUTTONDOWN;
 import static io.github.greymagic27.win_method.types.WinUser.WM_LBUTTONUP;
@@ -233,6 +236,7 @@ class WinUserTest {
         assertEquals(0x0200, WM_MOUSEMOVE);
         assertEquals(0x0202, WM_LBUTTONUP);
         assertEquals(0x0233, WM_DROPFILES);
+        assertEquals(0x0117, WM_INITMENUPOPUP);
     }
 
     @Test
@@ -260,6 +264,8 @@ class WinUserTest {
         assertEquals(0x00000000, MF_STRING);
         assertEquals(0x00000010, MF_POPUP);
         assertEquals(0x00000800, MF_SEPARATOR);
+        assertEquals(0x00000400, MF_BYPOSITION);
+        assertEquals(0x00000008, MF_CHECKED);
     }
 
     @Test
