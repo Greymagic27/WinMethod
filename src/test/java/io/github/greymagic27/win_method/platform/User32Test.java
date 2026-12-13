@@ -43,6 +43,8 @@ class User32Test {
     private static final User32 user32 = User32.INSTANCE;
     private HWND window;
     private HDC hdc;
+    private HMENU menu;
+    private HMENU popupMenu;
     private WinUser.MSG msg;
     private WinDef.RECT rect;
 
@@ -50,6 +52,8 @@ class User32Test {
     void setUp() {
         window = CreateWindow.createStaticWindow(null, null, 0, 1, 1, 800, 600);
         hdc = user32.GetDC(window);
+        menu = user32.CreateMenu();
+        popupMenu = user32.CreatePopupMenu();
         msg = new WinUser.MSG();
         rect = new WinDef.RECT();
     }
@@ -266,37 +270,32 @@ class User32Test {
 
     @Test
     void testAppendMenu() {
-        HMENU hmenu = user32.CreateMenu();
-        assertNotNull(hmenu);
-        assertNotEquals(0, hmenu.segment.address());
-        BOOL result = user32.AppendMenuW(hmenu, new UINT(WinUser.MF_STRING), new UINT_PTR(1001), new LPCWSTR("Test Item"));
+        assertNotNull(menu);
+        assertNotEquals(0, menu.segment.address());
+        BOOL result = user32.AppendMenuW(menu, new UINT(WinUser.MF_STRING), new UINT_PTR(1001), new LPCWSTR("Test Item"));
         assertTrue(result.booleanValue());
-        user32.DestroyMenu(hmenu);
+        user32.DestroyMenu(menu);
     }
 
     @Test
     void testAppendPopupMenu() {
-        HMENU menuBar = user32.CreateMenu();
-        HMENU popupMenu = user32.CreatePopupMenu();
-        assertNotNull(menuBar);
+        assertNotNull(menu);
         assertNotNull(popupMenu);
-        BOOL result = user32.AppendMenuW(menuBar, new UINT(WinUser.MF_POPUP), new UINT_PTR(popupMenu.segment.address()), new LPCWSTR("Test"));
+        BOOL result = user32.AppendMenuW(menu, new UINT(WinUser.MF_POPUP), new UINT_PTR(popupMenu.segment.address()), new LPCWSTR("Test"));
         assertTrue(result.booleanValue());
         user32.DestroyMenu(popupMenu);
-        user32.DestroyMenu(menuBar);
+        user32.DestroyMenu(menu);
     }
 
     @Test
     void testSetMenu() {
-        HMENU hmenu = user32.CreateMenu();
-        BOOL result = user32.SetMenu(window, hmenu);
+        BOOL result = user32.SetMenu(window, menu);
         assertTrue(result.booleanValue());
-        user32.DestroyMenu(hmenu);
+        user32.DestroyMenu(menu);
     }
 
     @Test
     void testDestroyMenu() {
-        HMENU menu = user32.CreateMenu();
         assertNotNull(menu);
         assertNotEquals(0, menu.segment.address());
         BOOL result = user32.DestroyMenu(menu);
@@ -349,17 +348,16 @@ class User32Test {
 
     @Test
     void testDrawMenuBar() {
-        HMENU hmenu = user32.CreateMenu();
-        assertNotNull(hmenu);
-        assertNotEquals(0, hmenu.segment.address());
-        BOOL appendResult = user32.AppendMenuW(hmenu, new UINT(WinUser.MF_STRING), new UINT_PTR(1001), new LPCWSTR("Test Item"));
+        assertNotNull(menu);
+        assertNotEquals(0, menu.segment.address());
+        BOOL appendResult = user32.AppendMenuW(menu, new UINT(WinUser.MF_STRING), new UINT_PTR(1001), new LPCWSTR("Test Item"));
         assertTrue(appendResult.booleanValue());
-        BOOL setMenuResult = user32.SetMenu(window, hmenu);
+        BOOL setMenuResult = user32.SetMenu(window, menu);
         assertTrue(setMenuResult.booleanValue());
         BOOL drawResult = user32.DrawMenuBar(window);
         assertNotNull(drawResult);
         assertTrue(drawResult.booleanValue());
-        user32.DestroyMenu(hmenu);
+        user32.DestroyMenu(menu);
     }
 
     @Test
@@ -472,9 +470,8 @@ class User32Test {
 
     @Test
     void testTrackPopupMenu() throws InterruptedException {
-        HMENU menu = user32.CreatePopupMenu();
-        assertNotNull(menu);
-        assertNotEquals(0, menu.segment.address());
+        assertNotNull(popupMenu);
+        assertNotEquals(0, popupMenu.segment.address());
         try {
             boolean appendResult = Menu.appendString(menu, 1001, "Test Item");
             assertTrue(appendResult);
@@ -482,7 +479,7 @@ class User32Test {
             AtomicBoolean completed = new AtomicBoolean(false);
             Thread tracker = new Thread(() -> {
                 started.countDown();
-                user32.TrackPopupMenu(menu, new UINT(WinUser.TPM_NONOTIFY), 0, 0, 0, window, null);
+                user32.TrackPopupMenu(popupMenu, new UINT(WinUser.TPM_NONOTIFY), 0, 0, 0, window, null);
                 completed.set(true);
             });
             tracker.start();
@@ -492,7 +489,7 @@ class User32Test {
             tracker.join(2000);
             assertTrue(completed.get());
         } finally {
-            user32.DestroyMenu(menu);
+            user32.DestroyMenu(popupMenu);
         }
     }
 
