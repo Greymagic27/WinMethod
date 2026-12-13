@@ -5,6 +5,7 @@ import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.Memory;
 import io.github.greymagic27.win_method.WinDef.WORD;
 import io.github.greymagic27.win_method.WinNT.LPSTR;
+import io.github.greymagic27.win_method.WinNT.WCHAR;
 import org.junit.jupiter.api.Test;
 
 import static io.github.greymagic27.win_method.types.MmeApi.WAVE_FORMAT_PCM;
@@ -67,5 +68,34 @@ class MmeApiTest {
             assertNull(header.lpNext);
             assertEquals(7, header.reserved.longValue());
         }
+    }
+
+    @Test
+    void testWaveOutCaps() {
+        MmeApi.WAVEOUTCAPSW caps = new MmeApi.WAVEOUTCAPSW();
+        caps.wMid = new WORD(1);
+        caps.wPid = new WORD(2);
+        caps.vDriverVersion = new MmSysCom.MMVERSION(0x0102);
+        caps.szPname = new WCHAR[MmSysCom.MAXPNAMELEN];
+        caps.szPname[0] = new WCHAR('T');
+        caps.szPname[1] = new WCHAR('e');
+        caps.szPname[2] = new WCHAR('s');
+        caps.szPname[3] = new WCHAR('t');
+        caps.dwFormats = new DWORD(WAVE_FORMAT_PCM);
+        caps.wChannels = new WORD(2);
+        caps.wReserved1 = new WORD(0);
+        caps.dwSupport = new DWORD(0x00000001);
+        assertEquals(84, caps.size());
+        assertEquals(1, caps.wMid.shortValue());
+        assertEquals(2, caps.wPid.shortValue());
+        assertEquals(0x0102, caps.vDriverVersion.intValue());
+        assertEquals('T', caps.szPname[0].charValue());
+        assertEquals('e', caps.szPname[1].charValue());
+        assertEquals('s', caps.szPname[2].charValue());
+        assertEquals('t', caps.szPname[3].charValue());
+        assertEquals(WAVE_FORMAT_PCM, caps.dwFormats.intValue());
+        assertEquals(2, caps.wChannels.shortValue());
+        assertEquals(0, caps.wReserved1.shortValue());
+        assertEquals(1, caps.dwSupport.intValue());
     }
 }

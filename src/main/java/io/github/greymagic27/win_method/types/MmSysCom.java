@@ -11,6 +11,24 @@ public interface MmSysCom {
 
     /// Number of waveform-audio samples
     int TIME_SAMPLES = 0x0002;
+    /// Max product name length (including NULL)
+    int MAXPNAMELEN = 32;
+
+    /// Represents a Windows multimedia result code ({@code MMRESULT}) as an unsigned integer value.
+    class MMRESULT extends UINT {
+        /// @param value A {@link Integer} value
+        public MMRESULT(int value) {
+            super(value);
+        }
+    }
+
+    /// Represents a Windows multimedia version value ({@code MMVERSION}) as an unsigned integer value.
+    class MMVERSION extends UINT {
+        /// @param value A {@link Integer} value
+        public MMVERSION(int value) {
+            super(value);
+        }
+    }
 
     /// The MMTIME structure contains timing information for different types of multimedia data
     @Structure.AutoFieldOrder

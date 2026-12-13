@@ -7,6 +7,7 @@ import io.github.greymagic27.win_method.Structure;
 import io.github.greymagic27.win_method.WinDef.UINT;
 import io.github.greymagic27.win_method.WinDef.WORD;
 import io.github.greymagic27.win_method.WinNT.LPSTR;
+import io.github.greymagic27.win_method.WinNT.WCHAR;
 import io.github.greymagic27.win_method.platform.WinMM;
 
 /// Values defined in mmeapi.h
@@ -60,5 +61,27 @@ public interface MmeApi {
         public Pointer lpNext;
         /// Reserved
         public DWORD_PTR reserved;
+    }
+
+    /// The WAVEOUTCAPS structure describes the capabilities of a waveform-audio output device
+    @Structure.AutoFieldOrder
+    class WAVEOUTCAPSW extends Structure {
+        /// Manufacturer identifier for the device driver for the device.
+        public WORD wMid;
+        /// Product identifier for the device.
+        public WORD wPid;
+        /// Version number of the device driver for the device. The high-order byte is the major version number, and the low-order byte is the minor version number.
+        public MmSysCom.MMVERSION vDriverVersion;
+        /// Product name in a null-terminated string.
+        @ArrayLength(MmSysCom.MAXPNAMELEN)
+        public WCHAR[] szPname;
+        /// Standard formats that are supported (combination of {@code WAVE_FORMAT_*} flags).
+        public DWORD dwFormats;
+        /// Number specifying whether the device supports mono (1) or stereo (2) output.
+        public WORD wChannels;
+        /// Reserved.
+        public WORD wReserved1;
+        /// Optional functionality supported by the device (combination of {@code WAVECAPS_*} flags).
+        public DWORD dwSupport;
     }
 }

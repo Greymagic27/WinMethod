@@ -391,6 +391,7 @@ class StructureTest {
         assertEquals(48, new MmeApi.WAVEHDR().size());
         assertEquals(12, new MmSysCom.MMTIME().size());
         assertEquals(8, new Commctrl.INITCOMMONCONTROLSEX().size());
+        assertEquals(84, new MmeApi.WAVEOUTCAPSW().size());
     }
 
     @Structure.AutoFieldOrder

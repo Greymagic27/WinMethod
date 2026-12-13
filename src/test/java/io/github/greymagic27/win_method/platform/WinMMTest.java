@@ -1,6 +1,7 @@
 package io.github.greymagic27.win_method.platform;
 
 import io.github.greymagic27.win_method.BaseTsd.DWORD_PTR;
+import io.github.greymagic27.win_method.BaseTsd.UINT_PTR;
 import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.Memory;
 import io.github.greymagic27.win_method.Pointer;
@@ -74,7 +75,7 @@ class WinMMTest {
         MmeApi.WAVEFORMATEX format = pcmFormat(WAVE_FORMAT_PCM);
         length = format.nAvgBytesPerSec.intValue();
         try (Memory out = new Memory(ValueLayout.ADDRESS.byteSize())) {
-            WinMM.MMRESULT result = winmm.waveOutOpen(new WinMM.WAVEOUT(out), WAVE_MAPPER, format, new DWORD_PTR(0), new DWORD_PTR(0), new DWORD(0));
+            MmSysCom.MMRESULT result = winmm.waveOutOpen(new WinMM.WAVEOUT(out), WAVE_MAPPER, format, new DWORD_PTR(0), new DWORD_PTR(0), new DWORD(0));
             assertEquals(0, result.intValue());
             device = new WinMM.WAVEOUT(new Pointer(out.segment.get(ValueLayout.ADDRESS, 0)));
         }
@@ -99,7 +100,7 @@ class WinMMTest {
     void testWaveOutOpenInvalidFormat() {
         MmeApi.WAVEFORMATEX bad = pcmFormat(0x7FFF);
         try (Memory out = new Memory(ValueLayout.ADDRESS.byteSize())) {
-            WinMM.MMRESULT result = winmm.waveOutOpen(new WinMM.WAVEOUT(out), WAVE_MAPPER, bad, new DWORD_PTR(0), new DWORD_PTR(0), new DWORD(0));
+            MmSysCom.MMRESULT result = winmm.waveOutOpen(new WinMM.WAVEOUT(out), WAVE_MAPPER, bad, new DWORD_PTR(0), new DWORD_PTR(0), new DWORD(0));
             assertNotEquals(0, result.intValue());
         }
     }
@@ -192,7 +193,7 @@ class WinMMTest {
     void testWaveOutGetPosition() {
         MmSysCom.MMTIME time = new MmSysCom.MMTIME();
         time.wType = new UINT(2);
-        WinMM.MMRESULT result = winmm.waveOutGetPosition(device, time, new UINT(time.size()));
+        MmSysCom.MMRESULT result = winmm.waveOutGetPosition(device, time, new UINT(time.size()));
         assertEquals(0, result.intValue());
         assertEquals(2, time.wType.intValue());
         assertEquals(0, time.u.sample.intValue());
@@ -231,5 +232,25 @@ class WinMMTest {
             MmeApi.WAVEHDR header = newHeader(data, 4096);
             assertNotEquals(0, winmm.waveOutPrepareHeader(new WinMM.WAVEOUT(new Pointer(MemorySegment.NULL)), header, new UINT(header.size())).intValue());
         }
+    }
+
+    @Test
+    void testWaveOutGetNumDevs() {
+        UINT count = winmm.waveOutGetNumDevs();
+        UINT secondCount = winmm.waveOutGetNumDevs();
+        assertTrue(count.intValue() > 0);
+        assertTrue(secondCount.intValue() > 0);
+        assertEquals(count.intValue(), secondCount.intValue());
+    }
+
+    @Test
+    void testWaveOutGetDevCaps() {
+        MmeApi.WAVEOUTCAPSW caps = new MmeApi.WAVEOUTCAPSW();
+        MmSysCom.MMRESULT result = winmm.waveOutGetDevCapsW(new UINT_PTR(0), caps, new UINT(caps.size()));
+        assertEquals(0, result.intValue());
+        MmeApi.WAVEOUTCAPSW mapperCaps = new MmeApi.WAVEOUTCAPSW();
+        assertEquals(0, winmm.waveOutGetDevCapsW(new UINT_PTR(-1), mapperCaps, new UINT(mapperCaps.size())).intValue());
+        MmSysCom.MMRESULT invalidResult = winmm.waveOutGetDevCapsW(new UINT_PTR(winmm.waveOutGetNumDevs().intValue()), caps, new UINT(caps.size()));
+        assertNotEquals(0, invalidResult.intValue());
     }
 }

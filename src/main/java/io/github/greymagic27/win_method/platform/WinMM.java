@@ -1,6 +1,7 @@
 package io.github.greymagic27.win_method.platform;
 
 import io.github.greymagic27.win_method.BaseTsd.DWORD_PTR;
+import io.github.greymagic27.win_method.BaseTsd.UINT_PTR;
 import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.Library;
 import io.github.greymagic27.win_method.Pointer;
@@ -25,7 +26,7 @@ public interface WinMM extends Library {
     /// @param dwInstance User-instance data passed to the callback mechanism. This parameter is not used with the window callback mechanism
     /// @param fdwOpen    Flags for opening the device. The [following values](https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutopen) are defined
     /// @return Returns {@code MMSYSERR_NOERROR} if successful or an error otherwise. Possible error values [include the following](https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutopen)
-    MMRESULT waveOutOpen(WAVEOUT phwo, UINT uDeviceID, MmeApi.WAVEFORMATEX pwfx, DWORD_PTR dwCallback, DWORD_PTR dwInstance, DWORD fdwOpen);
+    MmSysCom.MMRESULT waveOutOpen(WAVEOUT phwo, UINT uDeviceID, MmeApi.WAVEFORMATEX pwfx, DWORD_PTR dwCallback, DWORD_PTR dwInstance, DWORD fdwOpen);
 
     /// The waveOutPrepareHeader function prepares a waveform-audio data block for playback
     ///
@@ -33,7 +34,7 @@ public interface WinMM extends Library {
     /// @param pwh  Pointer to a {@link io.github.greymagic27.win_method.types.MmeApi.WAVEHDR} structure that identifies the data block to be prepared
     /// @param cbwh Size, in bytes, of the {@link io.github.greymagic27.win_method.types.MmeApi.WAVEHDR} structure
     /// @return Returns {@code MMSYSERR_NOERROR} if successful or an error otherwise. Possible error values [include the following](https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutprepareheader)
-    MMRESULT waveOutPrepareHeader(WAVEOUT hwo, MmeApi.WAVEHDR pwh, UINT cbwh);
+    MmSysCom.MMRESULT waveOutPrepareHeader(WAVEOUT hwo, MmeApi.WAVEHDR pwh, UINT cbwh);
 
     /// The waveOutUnprepareHeader function cleans up the preparation performed by the {@link #waveOutPrepareHeader(WAVEOUT, MmeApi.WAVEHDR, UINT)} function. This function must be called after the device driver is finished with a data block. You must call this function before freeing the buffer
     ///
@@ -41,7 +42,7 @@ public interface WinMM extends Library {
     /// @param pwh  Pointer to a {@link io.github.greymagic27.win_method.types.MmeApi.WAVEHDR} structure identifying the data block to be cleaned up
     /// @param cbwh Size, in bytes, of the {@link io.github.greymagic27.win_method.types.MmeApi.WAVEHDR} structure
     /// @return Returns {@code MMSYSERR_NOERROR} if successful or an error otherwise. Possible error values [include the following](https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutunprepareheader)
-    MMRESULT waveOutUnprepareHeader(WAVEOUT hwo, MmeApi.WAVEHDR pwh, UINT cbwh);
+    MmSysCom.MMRESULT waveOutUnprepareHeader(WAVEOUT hwo, MmeApi.WAVEHDR pwh, UINT cbwh);
 
     /// The waveOutWrite function sends a data block to the given waveform-audio output device
     ///
@@ -49,19 +50,19 @@ public interface WinMM extends Library {
     /// @param pwh  Pointer to a {@link io.github.greymagic27.win_method.types.MmeApi.WAVEHDR} structure containing information about the data block
     /// @param cbwh Size, in bytes, of the {@link io.github.greymagic27.win_method.types.MmeApi.WAVEHDR} structure
     /// @return Returns {@code MMSYSERR_NOERROR} if successful or an error otherwise. Possible error values [include the following](https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutwrite)
-    MMRESULT waveOutWrite(WAVEOUT hwo, MmeApi.WAVEHDR pwh, UINT cbwh);
+    MmSysCom.MMRESULT waveOutWrite(WAVEOUT hwo, MmeApi.WAVEHDR pwh, UINT cbwh);
 
     ///  The waveOutReset function stops playback on the given waveform-audio output device and resets the current position to zero. All pending playback buffers are marked as done ({@link MmeApi#WHDR_DONE}) and returned to the application
     ///
     /// @param hwo Handle to the waveform-audio output device
     /// @return Returns {@code MMSYSERR_NOERROR} if successful or an error otherwise. Possible error values [include the following](https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutreset)
-    MMRESULT waveOutReset(WAVEOUT hwo);
+    MmSysCom.MMRESULT waveOutReset(WAVEOUT hwo);
 
     /// The waveOutClose function closes the given waveform-audio output device
     ///
     /// @param hwo Handle to the waveform-audio output device. If the function succeeds, the handle is no longer valid after this call
     /// @return Returns {@code MMSYSERR_NOERROR} if successful or an error otherwise. Possible error values [include the following](https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutclose)
-    MMRESULT waveOutClose(WAVEOUT hwo);
+    MmSysCom.MMRESULT waveOutClose(WAVEOUT hwo);
 
     /// The waveOutGetPosition function retrieves the current playback position of the given waveform-audio output device
     ///
@@ -69,13 +70,20 @@ public interface WinMM extends Library {
     /// @param pmmt  Pointer to an {@link io.github.greymagic27.win_method.types.MmSysCom.MMTIME} structure
     /// @param cbmmt Size, in bytes, of the {@link io.github.greymagic27.win_method.types.MmSysCom.MMTIME} structure
     /// @return Returns {@code MMSYSERR_NOERROR} if successful or an error otherwise. Possible error values [include the following](https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutgetposition)
-    MMRESULT waveOutGetPosition(WAVEOUT hwo, MmSysCom.MMTIME pmmt, UINT cbmmt);
+    MmSysCom.MMRESULT waveOutGetPosition(WAVEOUT hwo, MmSysCom.MMTIME pmmt, UINT cbmmt);
 
-    class MMRESULT extends UINT {
-        public MMRESULT(int value) {
-            super(value);
-        }
-    }
+    /// The waveOutGetDevCapsW function retrieves the capabilities of a given waveform-audio output device. This is the Unicode version of the function
+    ///
+    /// @param uDeviceID Identifier of the waveform-audio output device. It can be either a device identifier or a handle of an open waveform-audio output device
+    /// @param pwoc Pointer to a {@link io.github.greymagic27.win_method.types.MmeApi.WAVEOUTCAPSW} structure to be filled with information about the capabilities of the device
+    /// @param cbwoc Size, in bytes, of the {@link io.github.greymagic27.win_method.types.MmeApi.WAVEOUTCAPSW} structure
+    /// @return Returns MMSYSERR_NOERROR if successful or an error otherwise. Possible error values [include the following](https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutgetdevcapsw)
+    MmSysCom.MMRESULT waveOutGetDevCapsW(UINT_PTR uDeviceID, MmeApi.WAVEOUTCAPSW pwoc, UINT cbwoc);
+
+    /// The waveOutGetNumDevs function retrieves the number of waveform-audio output devices present in the system
+    ///
+    /// @return Returns the number of devices. A return value of zero means that no devices are present or that an error occurred
+    UINT waveOutGetNumDevs();
 
     class WAVEOUT extends HANDLE {
         public WAVEOUT(@NonNull Pointer pointer) {

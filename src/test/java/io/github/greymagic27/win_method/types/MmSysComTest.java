@@ -5,6 +5,7 @@ import io.github.greymagic27.win_method.WinDef.BYTE;
 import io.github.greymagic27.win_method.WinDef.UINT;
 import org.junit.jupiter.api.Test;
 
+import static io.github.greymagic27.win_method.types.MmSysCom.MAXPNAMELEN;
 import static io.github.greymagic27.win_method.types.MmSysCom.TIME_SAMPLES;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -14,6 +15,7 @@ class MmSysComTest {
     @Test
     void testValues() {
         assertEquals(0x0002, TIME_SAMPLES);
+        assertEquals(32, MAXPNAMELEN);
     }
 
     @Test
@@ -64,5 +66,17 @@ class MmSysComTest {
         assertEquals(4, midi.size());
         midi.songptrpos = new DWORD(960);
         assertEquals(960, midi.songptrpos.intValue());
+    }
+
+    @Test
+    void testMmResult() {
+        MmSysCom.MMRESULT result = new MmSysCom.MMRESULT(5);
+        assertEquals(5, result.intValue());
+    }
+
+    @Test
+    void testMmVersion() {
+        MmSysCom.MMVERSION result = new MmSysCom.MMVERSION(5);
+        assertEquals(5, result.intValue());
     }
 }
