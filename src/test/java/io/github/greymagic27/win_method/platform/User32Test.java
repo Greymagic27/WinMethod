@@ -642,9 +642,9 @@ class User32Test {
         assertNotNull(menu);
         assertNotEquals(0, menu.segment.address());
         assertEquals(0, user32.GetMenuItemCount(menu));
-        assertTrue(user32.AppendMenuW(menu, new UINT(WinUser.MF_STRING), new UINT_PTR(1001), new LPCWSTR("Test")).booleanValue());
+        assertTrue(Menu.appendString(menu, 1001, "Test"));
         assertEquals(1, user32.GetMenuItemCount(menu));
-        assertTrue(user32.AppendMenuW(menu, new UINT(WinUser.MF_STRING), new UINT_PTR(1001), new LPCWSTR("Test2")).booleanValue());
+        assertTrue(Menu.appendString(menu, 1002, "Test2"));
         assertEquals(2, user32.GetMenuItemCount(menu));
     }
 
@@ -652,8 +652,8 @@ class User32Test {
     void testDeleteMenu() {
         assertNotNull(menu);
         assertNotEquals(0, menu.segment.address());
-        assertTrue(user32.AppendMenuW(menu, new UINT(WinUser.MF_STRING), new UINT_PTR(1001), new LPCWSTR("Test")).booleanValue());
-        assertTrue(user32.AppendMenuW(menu, new UINT(WinUser.MF_STRING), new UINT_PTR(1002), new LPCWSTR("Test2")).booleanValue());
+        assertTrue(Menu.appendString(menu, 1001, "Test"));
+        assertTrue(Menu.appendString(menu, 1002, "Test2"));
         assertEquals(2, user32.GetMenuItemCount(menu));
         BOOL result = user32.DeleteMenu(menu, new UINT(0), new UINT(WinUser.MF_BYPOSITION));
         assertTrue(result.booleanValue());
@@ -661,5 +661,39 @@ class User32Test {
         result = user32.DeleteMenu(menu, new UINT(0), new UINT(WinUser.MF_BYPOSITION));
         assertTrue(result.booleanValue());
         assertEquals(0, user32.GetMenuItemCount(menu));
+    }
+
+    @Test
+    void testCheckMenuRadioItem() {
+        assertTrue(Menu.appendString(menu, 1001, "Item 1"));
+        assertTrue(Menu.appendString(menu, 1002, "Item 2"));
+        assertTrue(Menu.appendString(menu, 1003, "Item 3"));
+        BOOL result = user32.CheckMenuRadioItem(menu, new UINT(0), new UINT(2), new UINT(1), new UINT(WinUser.MF_BYPOSITION));
+        assertTrue(result.booleanValue());
+        assertEquals(0, user32.GetMenuState(menu, new UINT(1001), new UINT(WinUser.MF_BYCOMMAND)).intValue() & WinUser.MF_CHECKED);
+        assertNotEquals(0, user32.GetMenuState(menu, new UINT(1002), new UINT(WinUser.MF_BYCOMMAND)).intValue() & WinUser.MF_CHECKED);
+        assertEquals(0, user32.GetMenuState(menu, new UINT(1003), new UINT(WinUser.MF_BYCOMMAND)).intValue() & WinUser.MF_CHECKED);
+    }
+
+    @Test
+    void testGetSubMenu() {
+        assertTrue(Menu.appendPopupMenu(menu, new HMENU(popupMenu.segment), "Submenu"));
+        HMENU result = user32.GetSubMenu(menu, 0);
+        assertNotNull(result);
+        assertEquals(popupMenu.segment.address(), result.segment.address());
+    }
+
+    @Test
+    void testGetMenuState() {
+        assertTrue(user32.AppendMenuW(menu, new UINT(WinUser.MF_STRING | WinUser.MF_CHECKED), new UINT_PTR(1001), new LPCWSTR("Checked item")).booleanValue());
+        assertTrue(Menu.appendString(popupMenu, 2001, "Submenu item 1"));
+        assertTrue(Menu.appendString(popupMenu, 2002, "Submenu item 2"));
+        assertTrue(Menu.appendPopupMenu(menu, new HMENU(popupMenu.segment), "Submenu"));
+        UINT itemState = user32.GetMenuState(menu, new UINT(1001), new UINT(WinUser.MF_BYCOMMAND));
+        assertNotEquals(-1, itemState.intValue());
+        assertNotEquals(0, itemState.intValue() & WinUser.MF_CHECKED);
+        UINT submenuState = user32.GetMenuState(menu, new UINT(1), new UINT(WinUser.MF_BYPOSITION));
+        assertNotEquals(-1, submenuState.intValue());
+        assertEquals(2, (submenuState.intValue() >> 8) & 0xFF);
     }
 }

@@ -119,6 +119,8 @@ public interface WinUser {
     int MF_BYPOSITION = new LONG(0x00000400).intValue();
     /// Places a check mark next to the item. If your application provides check-mark bitmaps (see the SetMenuItemBitmaps function), this flag displays a selected bitmap next to the menu item
     int MF_CHECKED = new LONG(0x00000008).intValue();
+    /// Indicates that uIDEnableItem gives the identifier of the menu item. If neither the {@code MF_BYCOMMAND} nor {@link WinUser#MF_BYPOSITION} flag is specified, the {@code MF_BYCOMMAND} flag is the default flag
+    int MF_BYCOMMAND = new LONG(0x00000000).intValue();
 
     /// The message box contains one push button: OK. This is the default
     int MB_OK = 0x00000000;
