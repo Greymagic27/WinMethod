@@ -4,11 +4,17 @@ import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.WinNT.LPCWSTR;
 import org.junit.jupiter.api.Test;
 
+import static io.github.greymagic27.win_method.types.DpApi.CRYPTPROTECT_UI_FORBIDDEN;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class DpApiTest {
+
+    @Test
+    void testValues() {
+        assertEquals(0x1, CRYPTPROTECT_UI_FORBIDDEN);
+    }
 
     @Test
     void testCryptProtectPromptStruct() {
