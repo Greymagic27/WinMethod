@@ -75,8 +75,8 @@ public interface WinMM extends Library {
     /// The waveOutGetDevCapsW function retrieves the capabilities of a given waveform-audio output device. This is the Unicode version of the function
     ///
     /// @param uDeviceID Identifier of the waveform-audio output device. It can be either a device identifier or a handle of an open waveform-audio output device
-    /// @param pwoc Pointer to a {@link io.github.greymagic27.win_method.types.MmeApi.WAVEOUTCAPSW} structure to be filled with information about the capabilities of the device
-    /// @param cbwoc Size, in bytes, of the {@link io.github.greymagic27.win_method.types.MmeApi.WAVEOUTCAPSW} structure
+    /// @param pwoc      Pointer to a {@link io.github.greymagic27.win_method.types.MmeApi.WAVEOUTCAPSW} structure to be filled with information about the capabilities of the device
+    /// @param cbwoc     Size, in bytes, of the {@link io.github.greymagic27.win_method.types.MmeApi.WAVEOUTCAPSW} structure
     /// @return Returns MMSYSERR_NOERROR if successful or an error otherwise. Possible error values [include the following](https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutgetdevcapsw)
     MmSysCom.MMRESULT waveOutGetDevCapsW(UINT_PTR uDeviceID, MmeApi.WAVEOUTCAPSW pwoc, UINT cbwoc);
 
