@@ -25,7 +25,7 @@ import io.github.greymagic27.win_method.platform.User32;
 import java.lang.foreign.MemorySegment;
 import org.jspecify.annotations.NonNull;
 
-/// Values defined in Winuser.h
+/// Values defined in winuser.h
 public interface WinUser {
 
     /// The window is an overlapped window. An overlapped window has a title bar and a border. Same as the WS_TILED style

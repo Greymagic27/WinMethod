@@ -3,7 +3,7 @@ package io.github.greymagic27.win_method.types;
 import io.github.greymagic27.win_method.Structure;
 import io.github.greymagic27.win_method.WinNT.LONG;
 
-/// Values defined in Windef.h
+/// Values defined in windef.h
 public interface WinDef {
 
     /// Defines the x and y coordinates of a point

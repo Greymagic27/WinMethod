@@ -2,7 +2,7 @@ package io.github.greymagic27.win_method.types;
 
 import io.github.greymagic27.win_method.WinNT.LONG;
 
-/// Values defined in WinNT.h
+/// Values defined in winnt.h
 public interface WinNT {
 
     /// The {@link io.github.greymagic27.win_method.WinNT.HANDLE} that identifies a directory
