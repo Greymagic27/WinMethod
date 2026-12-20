@@ -35,7 +35,7 @@ public class Memory extends Pointer implements Closeable {
     }
 
     /// Fills the entire memory block with zero bytes
-    public void clear() {
+    void clear() {
         segment.fill((byte) 0);
     }
 

@@ -28,4 +28,6 @@ public interface WinBase {
     int GMEM_MOVEABLE = 0x0002;
     /// Allocates fixed memory. The return value is a pointer
     int GMEM_FIXED = 0x0000;
+    /// Allocates fixed memory. The return value is a pointer to the memory object
+    int LMEM_FIXED = 0x0000;
 }

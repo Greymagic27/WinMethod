@@ -20,6 +20,7 @@ import io.github.greymagic27.win_method.WinDef.HGLOBAL;
 import io.github.greymagic27.win_method.WinDef.HICON;
 import io.github.greymagic27.win_method.WinDef.HINSTANCE;
 import io.github.greymagic27.win_method.WinDef.HKEY;
+import io.github.greymagic27.win_method.WinDef.HLOCAL;
 import io.github.greymagic27.win_method.WinDef.HMENU;
 import io.github.greymagic27.win_method.WinDef.HMODULE;
 import io.github.greymagic27.win_method.WinDef.HWND;
@@ -103,7 +104,7 @@ class TypeMapperTest {
         for (Class<?> type : List.of(String.class, Pointer.class, Structure.class, HANDLE.class, LPVOID.class, LPWSTR.class, LPCWSTR.class, LPDWORD.class, PVOID.class, LPCVOID.class, LPBYTE.class, PHANDLE.class, PCWSTR.class, PULONG.class, PCSTR.class, PUCHAR.class, LPSTR.class)) {
             assertEquals(ValueLayout.ADDRESS, TypeMapper.layoutMappings(type));
         }
-        for (Class<?> type : List.of(HWND.class, HDC.class, HBRUSH.class, HICON.class, HCURSOR.class, HINSTANCE.class, HMENU.class, HGDIOBJ.class, HKEY.class, HFONT.class, HDROP.class, HGLOBAL.class)) {
+        for (Class<?> type : List.of(HWND.class, HDC.class, HBRUSH.class, HICON.class, HCURSOR.class, HINSTANCE.class, HMENU.class, HGDIOBJ.class, HKEY.class, HFONT.class, HDROP.class, HGLOBAL.class, HLOCAL.class)) {
             assertEquals(ValueLayout.ADDRESS, TypeMapper.layoutMappings(type));
         }
     }
@@ -1075,6 +1076,23 @@ class TypeMapperTest {
         }
     }
 
+
+    @Test
+    void testToNative_HLOCAL() {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment segment = arena.allocate(8);
+            HLOCAL hlocal = new HLOCAL(segment);
+            assertEquals(segment, TypeMapper.toNative(hlocal, HLOCAL.class, arena));
+        }
+    }
+
+    @Test
+    void testToNative_HLOCALNull() {
+        try (Arena arena = Arena.ofConfined()) {
+            assertEquals(MemorySegment.NULL, TypeMapper.toNative(null, HLOCAL.class, arena));
+        }
+    }
+
     @Test
     void testToNative_SIZE_T() {
         try (Arena arena = Arena.ofConfined()) {
@@ -1553,6 +1571,15 @@ class TypeMapperTest {
         assertInstanceOf(HGLOBAL.class, result);
         assertEquals(0x5678L, ((HGLOBAL) result).segment.address());
     }
+
+    @Test
+    void testFromNative_HLOCAL() {
+        MemorySegment segment = MemorySegment.ofAddress(0x5678);
+        Object result = TypeMapper.fromNative(segment, HLOCAL.class);
+        assertInstanceOf(HLOCAL.class, result);
+        assertEquals(0x5678L, ((HLOCAL) result).segment.address());
+    }
+
 
     @Test
     void testFromNative_SIZE_T() {

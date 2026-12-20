@@ -5,6 +5,7 @@ import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.Library;
 import io.github.greymagic27.win_method.WinDef.BOOL;
 import io.github.greymagic27.win_method.WinDef.HGLOBAL;
+import io.github.greymagic27.win_method.WinDef.HLOCAL;
 import io.github.greymagic27.win_method.WinDef.HMODULE;
 import io.github.greymagic27.win_method.WinDef.LPCVOID;
 import io.github.greymagic27.win_method.WinDef.LPDWORD;
@@ -183,9 +184,22 @@ public interface Kernel32 extends Library {
 
     /// Frees the specified global memory object and invalidates its handle
     ///
-    /// @param hMem A handle to the global memory object. This handle is returned by either the {@link #GlobalAlloc(UINT, SIZE_T)} or GlobalReAlloc function. It is not safe to free memory allocated with LocalAlloc
+    /// @param hMem A handle to the global memory object. This handle is returned by either the {@link #GlobalAlloc(UINT, SIZE_T)} or GlobalReAlloc function. It is not safe to free memory allocated with {@link Kernel32#LocalAlloc(UINT, SIZE_T)}
     /// @return If the function succeeds, the return value is NULL. If the function fails, the return value is equal to a handle to the global memory object
     HGLOBAL GlobalFree(HGLOBAL hMem);
+
+    ///  Allocates the specified number of bytes from the heap
+    ///
+    /// @param uFlags The memory allocation attributes. The default is the {@link io.github.greymagic27.win_method.types.WinBase#LMEM_FIXED} value. This parameter can be one or more of [the following values](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-localalloc), except for the incompatible combinations that are specifically noted
+    /// @param uBytes The number of bytes to allocate. If this parameter is zero and the uFlags parameter specifies LMEM_MOVEABLE, the function returns a handle to a memory object that is marked as discarded
+    /// @return If the function succeeds, the return value is a handle to the newly allocated memory object. If the function fails, the return value is NULL
+    HLOCAL LocalAlloc(UINT uFlags, SIZE_T uBytes);
+
+    /// Frees the specified local memory object and invalidates its handle
+    ///
+    /// @param hMem A handle to the local memory object. This handle is returned by either the {@link Kernel32#LocalAlloc(UINT, SIZE_T)} or {@code LocalReAlloc} function. It is not safe to free memory allocated with {@link Kernel32#GlobalAlloc(UINT, SIZE_T)}
+    /// @return If the function succeeds, the return value is NULL. If the function fails, the return value is equal to a handle to the local memory object
+    HLOCAL LocalFree(HLOCAL hMem);
 
     /// Retrieves the current size of the specified global memory object, in bytes
     ///

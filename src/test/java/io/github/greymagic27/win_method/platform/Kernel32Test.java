@@ -5,6 +5,7 @@ import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.Memory;
 import io.github.greymagic27.win_method.WinDef.BOOL;
 import io.github.greymagic27.win_method.WinDef.HGLOBAL;
+import io.github.greymagic27.win_method.WinDef.HLOCAL;
 import io.github.greymagic27.win_method.WinDef.HMODULE;
 import io.github.greymagic27.win_method.WinDef.LPCVOID;
 import io.github.greymagic27.win_method.WinDef.LPDWORD;
@@ -23,6 +24,7 @@ import java.lang.foreign.ValueLayout;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -41,11 +43,21 @@ class Kernel32Test {
     @TempDir
     private Path tempDir;
     private Path testFile;
+    private HGLOBAL globalHMem;
+    private HLOCAL localHMem;
 
     @BeforeEach
     void setUp() throws IOException {
         testFile = tempDir.resolve("test.txt");
         Files.writeString(testFile, "Test", StandardCharsets.UTF_8);
+        globalHMem = kernel32.GlobalAlloc(new UINT(WinBase.GMEM_FIXED), new SIZE_T(64));
+        localHMem = kernel32.LocalAlloc(new UINT(WinBase.LMEM_FIXED), new SIZE_T(64));
+    }
+
+    @AfterEach
+    void tearDown() {
+        globalHMem = kernel32.GlobalFree(globalHMem);
+        localHMem = kernel32.LocalFree(localHMem);
     }
 
     @Test
@@ -319,42 +331,31 @@ class Kernel32Test {
 
     @Test
     void testGlobalAlloc() {
-        HGLOBAL hMem = kernel32.GlobalAlloc(new UINT(WinBase.GMEM_FIXED), new SIZE_T(64));
-        assertNotNull(hMem);
-        assertFalse(hMem.isNull());
-        try {
-            MemorySegment buffer = hMem.segment.reinterpret(8);
-            byte[] expected = {1, 2, 3, 4, 5, 6, 7, 8};
-            buffer.copyFrom(MemorySegment.ofArray(expected));
-            assertArrayEquals(expected, buffer.toArray(ValueLayout.JAVA_BYTE));
-        } finally {
-            kernel32.GlobalFree(hMem);
-        }
+        assertNotNull(globalHMem);
+        assertFalse(globalHMem.isNull());
+        MemorySegment buffer = globalHMem.segment.reinterpret(8);
+        byte[] expected = {1, 2, 3, 4, 5, 6, 7, 8};
+        buffer.copyFrom(MemorySegment.ofArray(expected));
+        assertArrayEquals(expected, buffer.toArray(ValueLayout.JAVA_BYTE));
     }
 
     @Test
     void testGlobalFree() {
-        HGLOBAL hMem = Kernel32.INSTANCE.GlobalAlloc(new UINT(WinBase.GMEM_FIXED), new SIZE_T(64));
-        assertNotNull(hMem);
-        assertFalse(hMem.isNull());
-        HGLOBAL result = kernel32.GlobalFree(hMem);
-        assertNotNull(result);
-        assertTrue(result.isNull());
+        assertNotNull(globalHMem);
+        assertFalse(globalHMem.isNull());
+        globalHMem = kernel32.GlobalFree(globalHMem);
+        assertNotNull(globalHMem);
+        assertTrue(globalHMem.isNull());
     }
 
     @Test
     void testGlobalLock() {
-        HGLOBAL hMem = Kernel32.INSTANCE.GlobalAlloc(new UINT(WinBase.GMEM_FIXED), new SIZE_T(64));
-        assertNotNull(hMem);
-        assertFalse(hMem.isNull());
-        try {
-            LPVOID pointer = kernel32.GlobalLock(hMem);
-            assertNotNull(pointer);
-            assertFalse(pointer.isNull());
-            assertTrue(pointer.segment.address() != 0);
-        } finally {
-            kernel32.GlobalFree(hMem);
-        }
+        assertNotNull(globalHMem);
+        assertFalse(globalHMem.isNull());
+        LPVOID pointer = kernel32.GlobalLock(globalHMem);
+        assertNotNull(pointer);
+        assertFalse(pointer.isNull());
+        assertTrue(pointer.segment.address() != 0);
     }
 
     @Test
@@ -379,15 +380,29 @@ class Kernel32Test {
 
     @Test
     void testGlobalSize() {
-        HGLOBAL hMem = kernel32.GlobalAlloc(new UINT(WinBase.GMEM_FIXED), new SIZE_T(64));
-        assertNotNull(hMem);
-        assertFalse(hMem.isNull());
-        try {
-            SIZE_T actual = kernel32.GlobalSize(hMem);
-            assertEquals(64, actual.longValue());
-        } finally {
-            kernel32.GlobalFree(hMem);
-        }
+        assertNotNull(globalHMem);
+        assertFalse(globalHMem.isNull());
+        SIZE_T actual = kernel32.GlobalSize(globalHMem);
+        assertEquals(64, actual.longValue());
+    }
+
+    @Test
+    void testLocalFree() {
+        assertNotNull(localHMem);
+        assertFalse(localHMem.isNull());
+        localHMem = kernel32.LocalFree(localHMem);
+        assertNotNull(localHMem);
+        assertTrue(localHMem.isNull());
+    }
+
+    @Test
+    void testLocalAlloc() {
+        assertNotNull(localHMem);
+        assertFalse(localHMem.isNull());
+        MemorySegment buffer = localHMem.segment.reinterpret(8);
+        byte[] expected = {1, 2, 3, 4, 5, 6, 7, 8};
+        buffer.copyFrom(MemorySegment.ofArray(expected));
+        assertArrayEquals(expected, buffer.toArray(ValueLayout.JAVA_BYTE));
     }
 
     private HANDLE openTestFile() {

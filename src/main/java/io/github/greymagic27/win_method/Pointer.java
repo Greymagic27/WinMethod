@@ -30,12 +30,11 @@ public class Pointer {
     /// @param offset The byte offset from the pointer address where the string starts
     /// @return Returns the decoded Java string
     public @NonNull String getWideString(long offset) {
+        MemorySegment readable = segment.byteSize() == 0 ? segment.reinterpret(Short.MAX_VALUE) : segment;
         long length = 0;
-        while (segment.get(ValueLayout.JAVA_SHORT, offset + length * 2) != 0) {
-            length++;
-        }
+        while (readable.get(ValueLayout.JAVA_SHORT, offset + length * 2) != 0) length++;
         byte[] bytes = new byte[Math.toIntExact(length * 2)];
-        MemorySegment.copy(segment, ValueLayout.JAVA_BYTE, offset, bytes, 0, bytes.length);
+        MemorySegment.copy(readable, ValueLayout.JAVA_BYTE, offset, bytes, 0, bytes.length);
         return new String(bytes, StandardCharsets.UTF_16LE);
     }
 
