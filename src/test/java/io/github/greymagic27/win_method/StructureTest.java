@@ -6,6 +6,7 @@ import io.github.greymagic27.win_method.types.MinWinBase;
 import io.github.greymagic27.win_method.types.MmSysCom;
 import io.github.greymagic27.win_method.types.MmeApi;
 import io.github.greymagic27.win_method.types.ProcessThreadsApi;
+import io.github.greymagic27.win_method.types.WinCrypt;
 import io.github.greymagic27.win_method.types.WinDef;
 import io.github.greymagic27.win_method.types.WinGdi;
 import io.github.greymagic27.win_method.types.WinUser;
@@ -392,6 +393,7 @@ class StructureTest {
         assertEquals(12, new MmSysCom.MMTIME().size());
         assertEquals(8, new Commctrl.INITCOMMONCONTROLSEX().size());
         assertEquals(84, new MmeApi.WAVEOUTCAPSW().size());
+        assertEquals(16, new WinCrypt.DATA_BLOB().size());
     }
 
     @Structure.AutoFieldOrder
