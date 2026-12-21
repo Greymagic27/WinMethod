@@ -62,7 +62,8 @@ public abstract class Structure {
         Class<?> type = field.getType();
         if (type.isArray()) {
             ArrayLength arrayLength = field.getAnnotation(ArrayLength.class);
-            if (arrayLength == null) throw new IllegalStateException("Array field " + field.getName() + " must have an @ArrayLength");
+            if (arrayLength == null)
+                throw new IllegalStateException("Array field " + field.getName() + " must have an @ArrayLength");
             Object array = Array.newInstance(type.getComponentType(), arrayLength.value());
             if (Structure.class.isAssignableFrom(type.getComponentType())) {
                 for (int i = 0; i < arrayLength.value(); i++) {
@@ -111,7 +112,8 @@ public abstract class Structure {
                 } catch (IllegalAccessException e) {
                     throw new RuntimeException(e);
                 }
-                if (array == null) throw new IllegalStateException("Array field " + f.getName() + " must be initialised");
+                if (array == null)
+                    throw new IllegalStateException("Array field " + f.getName() + " must be initialised");
                 int length = Array.getLength(array);
                 MemoryLayout elementLayout = getArrayElementLayout(f);
                 ml = MemoryLayout.sequenceLayout(length, elementLayout);
@@ -122,11 +124,13 @@ public abstract class Structure {
                 } catch (IllegalAccessException e) {
                     throw new RuntimeException(e);
                 }
-                if (nested == null) throw new IllegalStateException("Nested structure field '" + f.getName() + "' must be initialised");
+                if (nested == null)
+                    throw new IllegalStateException("Nested structure field '" + f.getName() + "' must be initialised");
                 ml = ((Structure) nested).layout;
             } else {
                 ml = TypeMapper.layoutMappings(f.getType());
-                if (ml == null) throw new IllegalStateException("Unsupported struct field type: " + f.getType() + " on " + f.getName());
+                if (ml == null)
+                    throw new IllegalStateException("Unsupported struct field type: " + f.getType() + " on " + f.getName());
                 ml = applyPack(ml);
             }
             if (isUnion()) {
@@ -148,7 +152,8 @@ public abstract class Structure {
             currentOffset += ml.byteSize();
             maxAlign = Math.max(maxAlign, align);
         }
-        if (members.isEmpty()) throw new IllegalStateException(getClass().getSimpleName() + " declares no usable fields");
+        if (members.isEmpty())
+            throw new IllegalStateException(getClass().getSimpleName() + " declares no usable fields");
         GroupLayout group;
         if (isUnion()) {
             long totalSize = ((maxSize + maxAlign - 1) / maxAlign) * maxAlign;
@@ -172,15 +177,18 @@ public abstract class Structure {
         for (Field f : getAllInstanceFields()) declaredNames.add(f.getName());
         List<String> orderedNames = new ArrayList<>();
         for (Field f : orderedFields) orderedNames.add(f.getName());
-        if (orderedFields.size() != new HashSet<>(orderedFields).size()) throw new IllegalStateException("@FieldOrder on " + getClass().getSimpleName() + " lists a duplicate field name: " + orderedNames);
+        if (orderedFields.size() != new HashSet<>(orderedFields).size())
+            throw new IllegalStateException("@FieldOrder on " + getClass().getSimpleName() + " lists a duplicate field name: " + orderedNames);
         List<String> missing = new ArrayList<>(declaredNames);
         missing.removeAll(orderedNames);
         List<String> unexpected = new ArrayList<>(orderedNames);
         unexpected.removeAll(declaredNames);
         if (!missing.isEmpty() || !unexpected.isEmpty()) {
             StringBuilder sb = new StringBuilder("@FieldOrder on " + getClass().getSimpleName() + " doesn't match its declared fields");
-            if (!missing.isEmpty()) sb.append(System.lineSeparator()).append("Missing from @FieldOrder ").append(missing);
-            if (!unexpected.isEmpty()) sb.append(System.lineSeparator()).append("Not a declared field: ").append(unexpected);
+            if (!missing.isEmpty())
+                sb.append(System.lineSeparator()).append("Missing from @FieldOrder ").append(missing);
+            if (!unexpected.isEmpty())
+                sb.append(System.lineSeparator()).append("Not a declared field: ").append(unexpected);
             throw new IllegalStateException(sb.toString());
         }
     }
@@ -195,7 +203,8 @@ public abstract class Structure {
                 if (field == null) missing.add(name);
                 else resolved.add(field);
             }
-            if (!missing.isEmpty()) throw new IllegalStateException("@FieldOrder on " + getClass().getSimpleName() + " names " + missing + ", but no such field(s) exist");
+            if (!missing.isEmpty())
+                throw new IllegalStateException("@FieldOrder on " + getClass().getSimpleName() + " names " + missing + ", but no such field(s) exist");
             return resolved;
         }
         if (getClass().isAnnotationPresent(AutoFieldOrder.class)) {
@@ -209,7 +218,8 @@ public abstract class Structure {
     private void writeArray(@NonNull Field field, Object value) {
         Class<?> componentType = field.getType().getComponentType();
         ArrayLength arrayLength = field.getAnnotation(ArrayLength.class);
-        if (arrayLength != null && Array.getLength(value) != arrayLength.value()) throw new IllegalStateException("Array field " + field.getName() + " must have length " + arrayLength.value());
+        if (arrayLength != null && Array.getLength(value) != arrayLength.value())
+            throw new IllegalStateException("Array field " + field.getName() + " must have length " + arrayLength.value());
         if (Structure.class.isAssignableFrom(componentType)) {
             writeStructureArray(field, value);
             return;
@@ -229,7 +239,8 @@ public abstract class Structure {
         int length = Array.getLength(value);
         for (int i = 0; i < length; i++) {
             Structure element = (Structure) Array.get(value, i);
-            if (element == null) throw new IllegalStateException("Element " + i + " of structure array field " + field.getName() + " cannot be null");
+            if (element == null)
+                throw new IllegalStateException("Element " + i + " of structure array field " + field.getName() + " cannot be null");
             element.write();
             long elementSize = element.layout.byteSize();
             MemorySegment.copy(element.segment, 0, segment, baseOffset + (i * elementSize), elementSize);
@@ -264,7 +275,8 @@ public abstract class Structure {
         int length = Array.getLength(value);
         for (int i = 0; i < length; i++) {
             Structure element = (Structure) Array.get(value, i);
-            if (element == null) throw new IllegalStateException("Element " + i + " of structure array field " + field.getName() + " cannot be null");
+            if (element == null)
+                throw new IllegalStateException("Element " + i + " of structure array field " + field.getName() + " cannot be null");
             long elementSize = element.layout.byteSize();
             MemorySegment.copy(segment, baseOffset + (i * elementSize), element.segment, 0, elementSize);
             element.read();
@@ -280,13 +292,16 @@ public abstract class Structure {
             } catch (IllegalAccessException e) {
                 throw new RuntimeException(e);
             }
-            if (array == null || Array.getLength(array) == 0) throw new IllegalStateException("Structure array field " + field.getName() + " must be initialised with at least one element");
+            if (array == null || Array.getLength(array) == 0)
+                throw new IllegalStateException("Structure array field " + field.getName() + " must be initialised with at least one element");
             Structure element = (Structure) Array.get(array, 0);
-            if (element == null) throw new IllegalStateException("Structure array field " + field.getName() + " has an uninitialised element at index 0");
+            if (element == null)
+                throw new IllegalStateException("Structure array field " + field.getName() + " has an uninitialised element at index 0");
             return element.layout;
         }
         MemoryLayout elementLayout = TypeMapper.layoutMappings(componentType);
-        if (elementLayout == null) throw new IllegalStateException("Unsupported array component type: " + componentType + " in field " + field.getName());
+        if (elementLayout == null)
+            throw new IllegalStateException("Unsupported array component type: " + componentType + " in field " + field.getName());
         return applyPack(elementLayout);
     }
 
@@ -378,7 +393,8 @@ public abstract class Structure {
             return;
         }
         if (Structure.class.isAssignableFrom(f.getType())) {
-            if (javaValue == null) throw new IllegalStateException("Nested structure field " + f.getName() + " cannot be null");
+            if (javaValue == null)
+                throw new IllegalStateException("Nested structure field " + f.getName() + " cannot be null");
             writeNestedStructure(f, javaValue);
             return;
         }
@@ -402,7 +418,8 @@ public abstract class Structure {
             } catch (IllegalAccessException e) {
                 throw new RuntimeException(e);
             }
-            if (nestedValue == null) throw new IllegalStateException("Nested structure field : " + f.getName() + " cannot be null");
+            if (nestedValue == null)
+                throw new IllegalStateException("Nested structure field : " + f.getName() + " cannot be null");
             readNestedStructure(f, nestedValue);
             return;
         }

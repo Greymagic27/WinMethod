@@ -33,6 +33,8 @@ public interface WinGdi {
     int TRANSPARENT = 1;
     /// Background is filled with the current background colour before the text, hatched brush, or pen is drawn
     int OPAQUE = 2;
+    /// Returned by Windows GDI color functions to indicate an error or out-of-bounds condition
+    int CLR_INVALID = 0xFFFFFFFF;
 
     /// Defines the dimensions and colour information for a DIB
     @Structure.AutoFieldOrder

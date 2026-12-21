@@ -30,7 +30,8 @@ public class Window {
         currentHeight = height;
         if (richEditEnabled && (richEdit == null || richEdit.isNull())) {
             richEdit = Kernel32.INSTANCE.LoadLibraryW(new LPCWSTR("msftedit.dll"));
-            if (richEdit.isNull() || richEdit.segment.address() == 0) throw new IllegalStateException("Failed to load msftedit.dll, GetLastError: " + Kernel32.INSTANCE.GetLastError());
+            if (richEdit.isNull() || richEdit.segment.address() == 0)
+                throw new IllegalStateException("Failed to load msftedit.dll, GetLastError: " + Kernel32.INSTANCE.GetLastError());
         }
         className = new LPCWSTR("WindowClass_" + System.nanoTime());
         HINSTANCE hInstance = Kernel32.INSTANCE.GetModuleHandleW(null);

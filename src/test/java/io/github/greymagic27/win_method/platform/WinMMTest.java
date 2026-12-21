@@ -17,10 +17,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static io.github.greymagic27.win_method.types.MmeApi.WAVE_FORMAT_PCM;
-import static io.github.greymagic27.win_method.types.MmeApi.WAVE_MAPPER;
-import static io.github.greymagic27.win_method.types.MmeApi.WHDR_DONE;
-import static io.github.greymagic27.win_method.types.MmeApi.WHDR_PREPARED;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -39,7 +35,7 @@ class WinMMTest {
         try {
             do {
                 header.read();
-                if ((header.dwFlags.intValue() & WHDR_DONE) != 0) return;
+                if ((header.dwFlags.intValue() & MmeApi.WHDR_DONE) != 0) return;
                 Thread.sleep(5);
             } while (System.nanoTime() < deadline);
         } catch (InterruptedException e) {
@@ -72,10 +68,10 @@ class WinMMTest {
 
     @BeforeEach
     void setUp() {
-        MmeApi.WAVEFORMATEX format = pcmFormat(WAVE_FORMAT_PCM);
+        MmeApi.WAVEFORMATEX format = pcmFormat(MmeApi.WAVE_FORMAT_PCM);
         length = format.nAvgBytesPerSec.intValue();
         try (Memory out = new Memory(ValueLayout.ADDRESS.byteSize())) {
-            MmSysCom.MMRESULT result = winmm.waveOutOpen(new WinMM.WAVEOUT(out), WAVE_MAPPER, format, new DWORD_PTR(0), new DWORD_PTR(0), new DWORD(0));
+            MmSysCom.MMRESULT result = winmm.waveOutOpen(new WinMM.WAVEOUT(out), MmeApi.WAVE_MAPPER, format, new DWORD_PTR(0), new DWORD_PTR(0), new DWORD(0));
             assertEquals(0, result.intValue());
             device = new WinMM.WAVEOUT(new Pointer(out.segment.get(ValueLayout.ADDRESS, 0)));
         }
@@ -100,7 +96,7 @@ class WinMMTest {
     void testWaveOutOpenInvalidFormat() {
         MmeApi.WAVEFORMATEX bad = pcmFormat(0x7FFF);
         try (Memory out = new Memory(ValueLayout.ADDRESS.byteSize())) {
-            MmSysCom.MMRESULT result = winmm.waveOutOpen(new WinMM.WAVEOUT(out), WAVE_MAPPER, bad, new DWORD_PTR(0), new DWORD_PTR(0), new DWORD(0));
+            MmSysCom.MMRESULT result = winmm.waveOutOpen(new WinMM.WAVEOUT(out), MmeApi.WAVE_MAPPER, bad, new DWORD_PTR(0), new DWORD_PTR(0), new DWORD(0));
             assertNotEquals(0, result.intValue());
         }
     }
@@ -130,9 +126,9 @@ class WinMMTest {
         try (Memory data = new Memory(4096)) {
             MmeApi.WAVEHDR header = newHeader(data, 4096);
             assertEquals(0, winmm.waveOutPrepareHeader(device, header, new UINT(header.size())).intValue());
-            assertTrue((header.dwFlags.intValue() & WHDR_PREPARED) != 0);
+            assertNotEquals(0, header.dwFlags.intValue() & MmeApi.WHDR_PREPARED);
             assertEquals(0, winmm.waveOutUnprepareHeader(device, header, new UINT(header.size())).intValue());
-            assertEquals(0, header.dwFlags.intValue() & WHDR_PREPARED);
+            assertEquals(0, header.dwFlags.intValue() & MmeApi.WHDR_PREPARED);
         }
     }
 
@@ -142,7 +138,7 @@ class WinMMTest {
             MmeApi.WAVEHDR header = newHeader(data, 4096);
             assertEquals(0, winmm.waveOutPrepareHeader(device, header, new UINT(header.size())).intValue());
             assertEquals(0, winmm.waveOutUnprepareHeader(device, header, new UINT(header.size())).intValue());
-            assertEquals(0, header.dwFlags.intValue() & WHDR_PREPARED);
+            assertEquals(0, header.dwFlags.intValue() & MmeApi.WHDR_PREPARED);
         }
     }
 
@@ -154,7 +150,7 @@ class WinMMTest {
             try {
                 assertEquals(0, winmm.waveOutWrite(device, header, new UINT(header.size())).intValue());
                 waitUntilDone(header);
-                assertTrue((header.dwFlags.intValue() & WHDR_DONE) != 0);
+                assertNotEquals(0, header.dwFlags.intValue() & MmeApi.WHDR_DONE);
             } finally {
                 winmm.waveOutReset(device);
                 header.read();
@@ -179,7 +175,7 @@ class WinMMTest {
             assertEquals(0, winmm.waveOutWrite(device, header, new UINT(header.size())).intValue());
             assertEquals(0, winmm.waveOutReset(device).intValue());
             header.read();
-            assertTrue((header.dwFlags.intValue() & WHDR_DONE) != 0);
+            assertNotEquals(0, header.dwFlags.intValue() & MmeApi.WHDR_DONE);
             assertEquals(0, winmm.waveOutUnprepareHeader(device, header, new UINT(header.size())).intValue());
         }
     }

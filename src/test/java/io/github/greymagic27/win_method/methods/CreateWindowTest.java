@@ -12,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CreateWindowTest {
 
@@ -72,7 +71,7 @@ class CreateWindowTest {
         assertNotNull(button);
         assertNotEquals(0, button.segment.address());
         assertEquals(Window.getCurrentWindow().segment.address(), User32.INSTANCE.GetParent(button).segment.address());
-        assertTrue((User32.INSTANCE.GetWindowLongPtrW(button, WinUser.GWL_STYLE).longValue() & WinUser.BS_BITMAP) != 0);
+        assertNotEquals(0, User32.INSTANCE.GetWindowLongPtrW(button, WinUser.GWL_STYLE).longValue() & WinUser.BS_BITMAP);
         User32.INSTANCE.DestroyWindow(button);
     }
 
@@ -112,10 +111,10 @@ class CreateWindowTest {
         assertNotEquals(0, popup.segment.address());
         assertEquals(Window.getCurrentWindow().segment.address(), User32.INSTANCE.GetParent(popup).segment.address());
         long style = User32.INSTANCE.GetWindowLongPtrW(popup, WinUser.GWL_STYLE).longValue();
-        assertTrue((style & Integer.toUnsignedLong(WinUser.WS_POPUP)) != 0);
-        assertTrue((style & WinUser.WS_CAPTION) != 0);
-        assertTrue((style & WinUser.WS_SYSMENU) != 0);
-        assertTrue((style & WinUser.WS_VISIBLE) != 0);
+        assertNotEquals(0, style & Integer.toUnsignedLong(WinUser.WS_POPUP));
+        assertNotEquals(0, style & WinUser.WS_CAPTION);
+        assertNotEquals(0, style & WinUser.WS_SYSMENU);
+        assertNotEquals(0, style & WinUser.WS_VISIBLE);
     }
 
     @Test
@@ -125,9 +124,9 @@ class CreateWindowTest {
         assertNotEquals(0, statusBar.segment.address());
         assertEquals(Window.getCurrentWindow().segment.address(), User32.INSTANCE.GetParent(statusBar).segment.address());
         long style = User32.INSTANCE.GetWindowLongPtrW(statusBar, WinUser.GWL_STYLE).longValue();
-        assertTrue((style & WinUser.WS_CHILD) != 0);
-        assertTrue((style & WinUser.WS_VISIBLE) != 0);
-        assertTrue((style & Commctrl.SBARS_SIZEGRIP) != 0);
+        assertNotEquals(0, style & WinUser.WS_CHILD);
+        assertNotEquals(0, style & WinUser.WS_VISIBLE);
+        assertNotEquals(0, style & Commctrl.SBARS_SIZEGRIP);
         User32.INSTANCE.DestroyWindow(statusBar);
     }
 }

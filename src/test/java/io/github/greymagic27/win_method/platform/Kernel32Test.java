@@ -35,6 +35,7 @@ import static io.github.greymagic27.win_method.types.WinNT.GENERIC_WRITE;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -355,7 +356,7 @@ class Kernel32Test {
         LPVOID pointer = kernel32.GlobalLock(globalHMem);
         assertNotNull(pointer);
         assertFalse(pointer.isNull());
-        assertTrue(pointer.segment.address() != 0);
+        assertNotEquals(0, pointer.segment.address());
     }
 
     @Test

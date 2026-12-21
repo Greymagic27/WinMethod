@@ -27,18 +27,25 @@ public final class TypeMapper {
 
     static @Nullable MemoryLayout layoutMappings(Class<?> javaType) {
         if (javaType == int.class || javaType == Integer.class) return ValueLayout.JAVA_INT;
-        if (javaType == boolean.class || javaType == Boolean.class || javaType == BOOL.class) return ValueLayout.JAVA_INT;
-        if (javaType == long.class || javaType == Long.class || javaType == ULONG.class || javaType == ULONGLONG.class) return ValueLayout.JAVA_LONG;
-        if (javaType == short.class || javaType == Short.class || javaType == SHORT.class || javaType == USHORT.class) return ValueLayout.JAVA_SHORT;
+        if (javaType == boolean.class || javaType == Boolean.class || javaType == BOOL.class)
+            return ValueLayout.JAVA_INT;
+        if (javaType == long.class || javaType == Long.class || javaType == ULONG.class || javaType == ULONGLONG.class)
+            return ValueLayout.JAVA_LONG;
+        if (javaType == short.class || javaType == Short.class || javaType == SHORT.class || javaType == USHORT.class)
+            return ValueLayout.JAVA_SHORT;
         if (javaType == byte.class || javaType == Byte.class) return ValueLayout.JAVA_BYTE;
         if (javaType == double.class || javaType == Double.class) return ValueLayout.JAVA_DOUBLE;
         if (javaType == float.class || javaType == Float.class) return ValueLayout.JAVA_FLOAT;
-        if (javaType == char.class || javaType == Character.class || javaType == WCHAR.class) return ValueLayout.JAVA_CHAR;
+        if (javaType == char.class || javaType == Character.class || javaType == WCHAR.class)
+            return ValueLayout.JAVA_CHAR;
         if (javaType == String.class) return ValueLayout.ADDRESS;
-        if (Structure.class.isAssignableFrom(javaType) || Callback.class.isAssignableFrom(javaType) || Pointer.class.isAssignableFrom(javaType)) return ValueLayout.ADDRESS;
+        if (Structure.class.isAssignableFrom(javaType) || Callback.class.isAssignableFrom(javaType) || Pointer.class.isAssignableFrom(javaType))
+            return ValueLayout.ADDRESS;
         if (WORD.class.isAssignableFrom(javaType)) return ValueLayout.JAVA_SHORT;
-        if (DWORD.class.isAssignableFrom(javaType) || LONG.class.isAssignableFrom(javaType) || UINT.class.isAssignableFrom(javaType)) return ValueLayout.JAVA_INT;
-        if (LONG_PTR.class.isAssignableFrom(javaType) || UINT_PTR.class.isAssignableFrom(javaType)) return ValueLayout.JAVA_LONG;
+        if (DWORD.class.isAssignableFrom(javaType) || LONG.class.isAssignableFrom(javaType) || UINT.class.isAssignableFrom(javaType))
+            return ValueLayout.JAVA_INT;
+        if (LONG_PTR.class.isAssignableFrom(javaType) || UINT_PTR.class.isAssignableFrom(javaType))
+            return ValueLayout.JAVA_LONG;
         if (BYTE.class.isAssignableFrom(javaType)) return ValueLayout.JAVA_BYTE;
         if (javaType == void.class || javaType == Void.class) return null;
         throw new IllegalArgumentException("No native layout mapping for: " + javaType);

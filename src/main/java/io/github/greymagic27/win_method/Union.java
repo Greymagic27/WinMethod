@@ -33,7 +33,8 @@ public abstract class Union extends Structure {
 
     @Override
     public void write() {
-        if (activeField == null) throw new IllegalArgumentException(getClass().getName() + ".write() called with no active field");
+        if (activeField == null)
+            throw new IllegalArgumentException(getClass().getName() + ".write() called with no active field");
         writeField(activeField);
     }
 

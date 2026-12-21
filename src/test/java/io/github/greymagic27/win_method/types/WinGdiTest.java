@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import static io.github.greymagic27.win_method.types.WinGdi.ANSI_CHARSET;
 import static io.github.greymagic27.win_method.types.WinGdi.CLEARTYPE_QUALITY;
 import static io.github.greymagic27.win_method.types.WinGdi.CLIP_DEFAULT_PRECIS;
+import static io.github.greymagic27.win_method.types.WinGdi.CLR_INVALID;
 import static io.github.greymagic27.win_method.types.WinGdi.DIB_RGB_COLORS;
 import static io.github.greymagic27.win_method.types.WinGdi.FF_MODERN;
 import static io.github.greymagic27.win_method.types.WinGdi.FIXED_PITCH;
@@ -37,6 +38,7 @@ class WinGdiTest {
         assertEquals(48, FF_MODERN);
         assertEquals(1, TRANSPARENT);
         assertEquals(2, OPAQUE);
+        assertEquals(0xFFFFFFFF, CLR_INVALID);
     }
 
     @Test

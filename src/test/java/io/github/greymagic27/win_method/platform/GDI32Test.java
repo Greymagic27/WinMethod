@@ -71,7 +71,7 @@ class GDI32Test {
             bmi.bmiHeader.biCompression = new DWORD(0);
             bmi.bmiHeader.biSizeImage = new DWORD(0);
             int result = gdi32.StretchDIBits(hdc, 0, 0, width, height, 0, 0, width, height, new LPVOID(pixels), bmi, new UINT(WinGdi.DIB_RGB_COLORS), new DWORD(WinGdi.SRCCOPY));
-            assertTrue(result != 0);
+            assertNotEquals(0, result);
         }
     }
 
@@ -109,7 +109,7 @@ class GDI32Test {
     @Test
     void testTextOut() {
         gdi32.SelectObject(hdc, new HGDIOBJ(hfont));
-        assertTrue(gdi32.SetTextColor(hdc, new COLORREF(0x000000FF)).intValue() != 0xFFFFFFFF);
+        assertNotEquals(WinGdi.CLR_INVALID, gdi32.SetTextColor(hdc, new COLORREF(0x000000FF)).intValue());
         String txt = "test";
         assertTrue(gdi32.TextOutW(hdc, 10, 10, new LPCWSTR(txt), txt.length()).booleanValue());
     }
@@ -118,7 +118,7 @@ class GDI32Test {
     void testSetTextColor() {
         COLORREF originalColor = gdi32.SetTextColor(hdc, new COLORREF(0x000000FF));
         assertNotNull(originalColor);
-        assertNotEquals(0xFFFFFFFF, originalColor.intValue());
+        assertNotEquals(WinGdi.CLR_INVALID, originalColor.intValue());
         COLORREF previousColor = gdi32.SetTextColor(hdc, new COLORREF(0x0000FF00));
         assertEquals(0x000000FF, previousColor.intValue());
         gdi32.SetTextColor(hdc, originalColor);
