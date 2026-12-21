@@ -29,14 +29,17 @@ import io.github.greymagic27.win_method.types.WinDef;
 import io.github.greymagic27.win_method.types.WinGdi;
 import io.github.greymagic27.win_method.types.WinUser;
 import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -742,25 +745,62 @@ class User32Test {
     void testSetClipboardData() {
         UINT format = user32.RegisterClipboardFormatW(new LPCWSTR("User32Test.SetClipboardData"));
         assertNotEquals(0, format.intValue());
-        try (Memory memory = new Memory(4)) {
-            memory.write(0, new byte[]{1, 2, 3, 4}, 0, 4);
-            HGLOBAL global = Kernel32.INSTANCE.GlobalAlloc(new UINT(WinBase.GMEM_MOVEABLE), new SIZE_T(4));
-            assertNotEquals(0, global.segment.address());
-            LPVOID pointer = Kernel32.INSTANCE.GlobalLock(global);
-            assertNotEquals(0, pointer.segment.address());
-            pointer.segment.reinterpret(4).copyFrom(memory.segment);
-            Kernel32.INSTANCE.GlobalUnlock(global);
-            assertTrue(user32.OpenClipboard(window).booleanValue());
-            try {
-                assertTrue(user32.EmptyClipboard().booleanValue());
-                HANDLE result = user32.SetClipboardData(format, global);
-                assertNotNull(result);
-                assertNotEquals(0, result.segment.address());
-                global = null;
-            } finally {
-                user32.CloseClipboard();
-                if (global != null) Kernel32.INSTANCE.GlobalFree(global);
-            }
+        HGLOBAL global = createClipboardMemory(new byte[]{1, 2, 3, 4});
+        assertTrue(user32.OpenClipboard(window).booleanValue());
+        try {
+            assertTrue(user32.EmptyClipboard().booleanValue());
+            HANDLE result = user32.SetClipboardData(format, global);
+            assertNotNull(result);
+            assertNotEquals(0, result.segment.address());
+            global = null;
+        } finally {
+            user32.CloseClipboard();
+            if (global != null) Kernel32.INSTANCE.GlobalFree(global);
         }
+    }
+
+    @Test
+    void testGetClipboardData() {
+        UINT format = user32.RegisterClipboardFormatW(new LPCWSTR("User32Test.GetClipboardData"));
+        assertNotEquals(0, format.intValue());
+        byte[] expected = {1, 2, 3, 4};
+        HGLOBAL global = createClipboardMemory(expected);
+        assertTrue(user32.OpenClipboard(window).booleanValue());
+        try {
+            assertTrue(user32.EmptyClipboard().booleanValue());
+            HANDLE setResult = user32.SetClipboardData(format, global);
+            assertNotNull(setResult);
+            assertNotEquals(0, setResult.segment.address());
+            global = null;
+            HANDLE result = user32.GetClipboardData(format);
+            assertNotNull(result);
+            assertNotEquals(0, result.segment.address());
+            HGLOBAL clipboardData = new HGLOBAL(result.segment);
+            LPVOID pointer = Kernel32.INSTANCE.GlobalLock(clipboardData);
+            assertNotNull(pointer);
+            assertNotEquals(0, pointer.segment.address());
+            try {
+                byte[] actual = pointer.segment.reinterpret(expected.length).toArray(ValueLayout.JAVA_BYTE);
+                assertArrayEquals(expected, actual);
+            } finally {
+                Kernel32.INSTANCE.GlobalUnlock(clipboardData);
+            }
+        } finally {
+            user32.CloseClipboard();
+            if (global != null) Kernel32.INSTANCE.GlobalFree(global);
+        }
+    }
+
+    private @NonNull HGLOBAL createClipboardMemory(byte @NonNull [] data) {
+        HGLOBAL global = Kernel32.INSTANCE.GlobalAlloc(new UINT(WinBase.GMEM_MOVEABLE), new SIZE_T(data.length));
+        assertNotEquals(0, global.segment.address());
+        LPVOID pointer = Kernel32.INSTANCE.GlobalLock(global);
+        assertNotEquals(0, pointer.segment.address());
+        try {
+            pointer.segment.reinterpret(data.length).copyFrom(MemorySegment.ofArray(data));
+        } finally {
+            Kernel32.INSTANCE.GlobalUnlock(global);
+        }
+        return global;
     }
 }

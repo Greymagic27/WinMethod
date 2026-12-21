@@ -417,6 +417,12 @@ public interface User32 extends Library {
     /// @return If the function succeeds, the return value is the handle to the data. If the function fails, the return value is NULL
     HANDLE SetClipboardData(UINT uFormat, HANDLE hMem);
 
+    /// Retrieves data from the clipboard in a specified format. The clipboard must have been opened previously
+    ///
+    /// @param uFormat A clipboard format
+    /// @return If the function succeeds, the return value is the handle to a clipboard object in the specified format. If the function fails, the return value is NULL
+    HANDLE GetClipboardData(UINT uFormat);
+
     /// Retrieves information about the specified window. The function also retrieves the value at a specified offset into the extra window memory
     ///
     /// @param hWnd   A {@link io.github.greymagic27.win_method.WinNT.HANDLE} to the window and, indirectly, the class to which the window belongs
