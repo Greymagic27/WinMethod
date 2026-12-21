@@ -227,9 +227,20 @@ public interface User32 extends Library {
     /// @param first The identifier or position of the first menu item in the group
     /// @param last  The identifier or position of the last menu item in the group
     /// @param check The identifier or position of the menu item to check
-    /// @param flags Indicates the meaning of idFirst, idLast, and idCheck. If this parameter is MF_BYCOMMAND, the other parameters specify menu item identifiers. If it is {@link WinUser#MF_BYPOSITION}, the other parameters specify the menu item positions
+    /// @param flags Indicates the meaning of idFirst, idLast, and idCheck. If this parameter is {@link WinUser#MF_BYCOMMAND}, the other parameters specify menu item identifiers. If it is {@link WinUser#MF_BYPOSITION}, the other parameters specify the menu item positions
     /// @return If the function succeeds, the return value is nonzero. If the function fails, the return value is zero
     BOOL CheckMenuRadioItem(HMENU hmenu, UINT first, UINT last, UINT check, UINT flags);
+
+    /// Opens the clipboard for examination and prevents other applications from modifying the clipboard content
+    ///
+    /// @param hWndNewOwner A handle to the window to be associated with the open clipboard. If this parameter is NULL, the open clipboard is associated with the current task
+    /// @return If the function succeeds, the return value is nonzero. If the function fails, the return value is zero
+    BOOL OpenClipboard(HWND hWndNewOwner);
+
+    /// Closes the clipboard
+    ///
+    /// @return If the function succeeds, the return value is nonzero. If the function fails, the return value is zero
+    BOOL CloseClipboard();
 
     /// Retrieves the specified system metric or system configuration setting
     ///

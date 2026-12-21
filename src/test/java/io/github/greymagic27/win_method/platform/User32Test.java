@@ -708,4 +708,20 @@ class User32Test {
         assertTrue(registered.intValue() != 0);
         assertEquals(format.intValue(), registered.intValue());
     }
+
+    @Test
+    void testOpenClipboard() {
+        BOOL result = user32.OpenClipboard(window);
+        assertNotNull(result);
+        assertTrue(result.booleanValue());
+        assertTrue(user32.CloseClipboard().booleanValue());
+    }
+
+    @Test
+    void testCloseClipboard() {
+        assertTrue(user32.OpenClipboard(window).booleanValue());
+        BOOL result = user32.CloseClipboard();
+        assertNotNull(result);
+        assertTrue(result.booleanValue());
+    }
 }
