@@ -410,19 +410,6 @@ public interface User32 extends Library {
     /// @return If the function succeeds, the return value is the handle of the newly loaded image. If the function fails, the return value is NULL
     HANDLE LoadImageW(HINSTANCE hInst, LPCWSTR name, UINT type, int cx, int cy, UINT fuLoad);
 
-    /// Places data on the clipboard in a specified clipboard format. The window must be the current clipboard owner, and the application must have called the {@link User32#OpenClipboard(HWND)} function
-    ///
-    /// @param uFormat The clipboard format. This parameter can be a registered format or any of the standard clipboard formats
-    /// @param hMem    A handle to the data in the specified format. This parameter can be NULL, indicating that the window provides data in the specified clipboard format (renders the format) upon request
-    /// @return If the function succeeds, the return value is the handle to the data. If the function fails, the return value is NULL
-    HANDLE SetClipboardData(UINT uFormat, HANDLE hMem);
-
-    /// Retrieves data from the clipboard in a specified format. The clipboard must have been opened previously
-    ///
-    /// @param uFormat A clipboard format
-    /// @return If the function succeeds, the return value is the handle to a clipboard object in the specified format. If the function fails, the return value is NULL
-    HANDLE GetClipboardData(UINT uFormat);
-
     /// Retrieves information about the specified window. The function also retrieves the value at a specified offset into the extra window memory
     ///
     /// @param hWnd   A {@link io.github.greymagic27.win_method.WinNT.HANDLE} to the window and, indirectly, the class to which the window belongs
