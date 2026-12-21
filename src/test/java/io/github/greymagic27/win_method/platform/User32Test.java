@@ -1,5 +1,6 @@
 package io.github.greymagic27.win_method.platform;
 
+import io.github.greymagic27.win_method.BaseTsd.SIZE_T;
 import io.github.greymagic27.win_method.BaseTsd.UINT_PTR;
 import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.Memory;
@@ -7,10 +8,12 @@ import io.github.greymagic27.win_method.WinDef.ATOM;
 import io.github.greymagic27.win_method.WinDef.BOOL;
 import io.github.greymagic27.win_method.WinDef.HBRUSH;
 import io.github.greymagic27.win_method.WinDef.HDC;
+import io.github.greymagic27.win_method.WinDef.HGLOBAL;
 import io.github.greymagic27.win_method.WinDef.HINSTANCE;
 import io.github.greymagic27.win_method.WinDef.HMENU;
 import io.github.greymagic27.win_method.WinDef.HWND;
 import io.github.greymagic27.win_method.WinDef.LPARAM;
+import io.github.greymagic27.win_method.WinDef.LPVOID;
 import io.github.greymagic27.win_method.WinDef.LRESULT;
 import io.github.greymagic27.win_method.WinDef.UINT;
 import io.github.greymagic27.win_method.WinDef.WPARAM;
@@ -21,17 +24,19 @@ import io.github.greymagic27.win_method.WinNT.LPWSTR;
 import io.github.greymagic27.win_method.WinNT.SHORT;
 import io.github.greymagic27.win_method.methods.CreateWindow;
 import io.github.greymagic27.win_method.methods.Menu;
+import io.github.greymagic27.win_method.types.WinBase;
 import io.github.greymagic27.win_method.types.WinDef;
 import io.github.greymagic27.win_method.types.WinGdi;
 import io.github.greymagic27.win_method.types.WinUser;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import java.lang.foreign.MemorySegment;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -75,7 +80,7 @@ class User32Test {
         wndClass.lpszClassName = new LPCWSTR("Test");
         ATOM atom = user32.RegisterClassExW(wndClass);
         assertNotNull(atom);
-        assertTrue(Short.toUnsignedInt(atom.shortValue()) != 0);
+        assertNotEquals(0, atom.shortValue());
     }
 
     @Test
@@ -181,7 +186,7 @@ class User32Test {
         HBRUSH hbrush = new HBRUSH(GDI32.INSTANCE.GetStockObject(WinGdi.WHITE_BRUSH));
         assertNotNull(hbrush);
         int result = user32.FillRect(hdc, rect, hbrush);
-        assertTrue(result != 0);
+        assertNotEquals(0, result);
         user32.ReleaseDC(window, hdc);
     }
 
@@ -702,10 +707,10 @@ class User32Test {
         String formatName = "User32Test.Clipboard";
         UINT format = user32.RegisterClipboardFormatW(new LPCWSTR(formatName));
         assertNotNull(format);
-        assertTrue(format.intValue() != 0);
+        assertNotEquals(0, format.intValue());
         UINT registered = user32.RegisterClipboardFormatW(new LPCWSTR(formatName));
         assertNotNull(registered);
-        assertTrue(registered.intValue() != 0);
+        assertNotEquals(0, registered.intValue());
         assertEquals(format.intValue(), registered.intValue());
     }
 
@@ -723,5 +728,40 @@ class User32Test {
         BOOL result = user32.CloseClipboard();
         assertNotNull(result);
         assertTrue(result.booleanValue());
+    }
+
+    @Test
+    void testEmptyClipboard() {
+        assertTrue(user32.OpenClipboard(window).booleanValue());
+        BOOL result = user32.EmptyClipboard();
+        assertNotNull(result);
+        assertTrue(result.booleanValue());
+        assertTrue(user32.CloseClipboard().booleanValue());
+    }
+
+    @Test
+    void testSetClipboardData() {
+        UINT format = user32.RegisterClipboardFormatW(new LPCWSTR("User32Test.SetClipboardData"));
+        assertNotEquals(0, format.intValue());
+        try (Memory memory = new Memory(4)) {
+            memory.write(0, new byte[]{1, 2, 3, 4}, 0, 4);
+            HGLOBAL global = Kernel32.INSTANCE.GlobalAlloc(new UINT(WinBase.GMEM_MOVEABLE), new SIZE_T(4));
+            assertNotEquals(0, global.segment.address());
+            LPVOID pointer = Kernel32.INSTANCE.GlobalLock(global);
+            assertNotEquals(0, pointer.segment.address());
+            pointer.segment.reinterpret(4).copyFrom(memory.segment);
+            Kernel32.INSTANCE.GlobalUnlock(global);
+            assertTrue(user32.OpenClipboard(window).booleanValue());
+            try {
+                assertTrue(user32.EmptyClipboard().booleanValue());
+                HANDLE result = user32.SetClipboardData(format, global);
+                assertNotNull(result);
+                assertNotEquals(0, result.segment.address());
+                global = null;
+            } finally {
+                user32.CloseClipboard();
+                if (global != null) Kernel32.INSTANCE.GlobalFree(global);
+            }
+        }
     }
 }
