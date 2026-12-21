@@ -418,6 +418,12 @@ public interface User32 extends Library {
     /// @return If the specified item does not exist, the return value is -1. If the menu item opens a submenu, the low-order byte of the return value contains the menu flags associated with the item, and the high-order byte contains the number of items in the submenu opened by the item. Otherwise, the return value is a mask (Bitwise OR) of the menu flags. Following are the menu flags associated with the menu item
     UINT GetMenuState(HMENU hMenu, UINT uId, UINT uFlags);
 
+    /// Registers a new clipboard format. This format can then be used as a valid clipboard format
+    ///
+    /// @param lpszFormat The name of the new format
+    /// @return If the function succeeds, the return value identifies the registered clipboard format. If the function fails, the return value is zero
+    UINT RegisterClipboardFormatW(LPCWSTR lpszFormat);
+
     /// Indicates to the system that a thread has made a request to terminate. It is typically used in response to a WM_DESTROY message.
     ///
     /// @param nExitCode The application exit code. This is used as the wParam parameter of the WM_QUIT message

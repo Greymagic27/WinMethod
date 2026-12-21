@@ -696,4 +696,16 @@ class User32Test {
         assertNotEquals(-1, submenuState.intValue());
         assertEquals(2, (submenuState.intValue() >> 8) & 0xFF);
     }
+
+    @Test
+    void testRegisterClipboardFormat() {
+        String formatName = "User32Test.Clipboard";
+        UINT format = user32.RegisterClipboardFormatW(new LPCWSTR(formatName));
+        assertNotNull(format);
+        assertTrue(format.intValue() != 0);
+        UINT registered = user32.RegisterClipboardFormatW(new LPCWSTR(formatName));
+        assertNotNull(registered);
+        assertTrue(registered.intValue() != 0);
+        assertEquals(format.intValue(), registered.intValue());
+    }
 }
