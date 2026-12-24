@@ -398,6 +398,9 @@ public interface WinUser {
     /// Specifies that the button displays a bitmap
     int BS_BITMAP = new LONG(0x00000080).intValue();
 
+    /// Represents audio data in one of the standard wave formats, such as 11 kHz or 22 kHz PCM
+    int CF_WAVE = 12;
+
     /// Creates a pointer value from an integer resource
     ///
     /// @param i The integer resource
