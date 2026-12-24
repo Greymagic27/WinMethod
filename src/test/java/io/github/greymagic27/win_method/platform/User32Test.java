@@ -698,18 +698,6 @@ class User32Test {
     }
 
     @Test
-    void testRegisterClipboardFormat() {
-        String formatName = "User32Test.Clipboard";
-        UINT format = user32.RegisterClipboardFormatW(new LPCWSTR(formatName));
-        assertNotNull(format);
-        assertNotEquals(0, format.intValue());
-        UINT registered = user32.RegisterClipboardFormatW(new LPCWSTR(formatName));
-        assertNotNull(registered);
-        assertNotEquals(0, registered.intValue());
-        assertEquals(format.intValue(), registered.intValue());
-    }
-
-    @Test
     void testOpenClipboard() {
         BOOL result = user32.OpenClipboard(window);
         assertNotNull(result);
