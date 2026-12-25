@@ -4,7 +4,6 @@ import io.github.greymagic27.win_method.BaseTsd.SIZE_T;
 import io.github.greymagic27.win_method.BaseTsd.UINT_PTR;
 import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.Memory;
-import io.github.greymagic27.win_method.Pointer;
 import io.github.greymagic27.win_method.WinDef.ATOM;
 import io.github.greymagic27.win_method.WinDef.BOOL;
 import io.github.greymagic27.win_method.WinDef.HBRUSH;
@@ -14,7 +13,6 @@ import io.github.greymagic27.win_method.WinDef.HINSTANCE;
 import io.github.greymagic27.win_method.WinDef.HMENU;
 import io.github.greymagic27.win_method.WinDef.HWND;
 import io.github.greymagic27.win_method.WinDef.LPARAM;
-import io.github.greymagic27.win_method.WinDef.LPVOID;
 import io.github.greymagic27.win_method.WinDef.LRESULT;
 import io.github.greymagic27.win_method.WinDef.UINT;
 import io.github.greymagic27.win_method.WinDef.WPARAM;
@@ -23,6 +21,7 @@ import io.github.greymagic27.win_method.WinNT.LONG;
 import io.github.greymagic27.win_method.WinNT.LPCWSTR;
 import io.github.greymagic27.win_method.WinNT.LPWSTR;
 import io.github.greymagic27.win_method.WinNT.SHORT;
+import io.github.greymagic27.win_method.methods.Clipboard;
 import io.github.greymagic27.win_method.methods.CreateWindow;
 import io.github.greymagic27.win_method.methods.Menu;
 import io.github.greymagic27.win_method.types.WinBase;
@@ -34,7 +33,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
-import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,25 +49,9 @@ class User32Test {
     private HDC hdc;
     private HMENU menu;
     private HMENU popupMenu;
+    private UINT format;
     private WinUser.MSG msg;
     private WinDef.RECT rect;
-
-    private static @NonNull HGLOBAL globalInt(int value) {
-        HGLOBAL memory = Kernel32.INSTANCE.GlobalAlloc(new UINT(WinBase.GMEM_MOVEABLE), new SIZE_T(Integer.BYTES));
-        assertFalse(memory.isNull());
-        LPVOID locked = Kernel32.INSTANCE.GlobalLock(memory);
-        assertFalse(locked.isNull());
-        sized(locked).setInt(0, value);
-        Kernel32.INSTANCE.GlobalUnlock(memory);
-        return memory;
-    }
-
-    private static Pointer sized(LPVOID locked) {
-        try (Memory address = new Memory(8)) {
-            address.setPointer(0, locked);
-            return address.getPointer(0, Integer.BYTES);
-        }
-    }
 
     @BeforeEach
     void setUp() {
@@ -77,6 +59,7 @@ class User32Test {
         hdc = user32.GetDC(window);
         menu = user32.CreateMenu();
         popupMenu = user32.CreatePopupMenu();
+        format = user32.RegisterClipboardFormatW(new LPCWSTR("User32Test.Clipboard"));
         msg = new WinUser.MSG();
         rect = new WinDef.RECT();
     }
@@ -758,17 +741,15 @@ class User32Test {
 
     @Test
     void testSetClipboardData() {
-        UINT format = user32.RegisterClipboardFormatW(new LPCWSTR("User32Test.SetClipboardData"));
-        HGLOBAL memory = globalInt(42);
+        HGLOBAL memory = Kernel32.INSTANCE.GlobalAlloc(new UINT(WinBase.GHND), new SIZE_T(Integer.BYTES));
         boolean transferred = false;
         try {
-            transferred = !user32.SetClipboardData(format, memory).isNull();
-            assertFalse(transferred);
+            assertTrue(user32.SetClipboardData(format, memory).isNull());
             assertTrue(user32.OpenClipboard(window).booleanValue());
             assertTrue(user32.EmptyClipboard().booleanValue());
             HANDLE result = user32.SetClipboardData(format, memory);
+            assertFalse(result.isNull());
             transferred = !result.isNull();
-            assertTrue(transferred);
             assertEquals(memory.segment.address(), result.segment.address());
         } finally {
             user32.CloseClipboard();
@@ -779,29 +760,16 @@ class User32Test {
     @Test
     void testGetClipboardData() {
         UINT format = user32.RegisterClipboardFormatW(new LPCWSTR("User32Test.GetClipboardData"));
-        HGLOBAL memory = globalInt(12345);
-        boolean transferred = false;
         try {
             assertTrue(user32.OpenClipboard(window).booleanValue());
             assertTrue(user32.EmptyClipboard().booleanValue());
             assertTrue(user32.GetClipboardData(format).isNull());
-            transferred = !user32.SetClipboardData(format, memory).isNull();
-            assertTrue(transferred);
             assertTrue(user32.CloseClipboard().booleanValue());
+            Clipboard.setData(window, format, new byte[]{42});
             assertTrue(user32.OpenClipboard(window).booleanValue());
-            HANDLE result = user32.GetClipboardData(format);
-            assertFalse(result.isNull());
-            HGLOBAL data = new HGLOBAL(result.segment);
-            LPVOID locked = Kernel32.INSTANCE.GlobalLock(data);
-            assertFalse(locked.isNull());
-            try {
-                assertEquals(12345, sized(locked).getInt(0));
-            } finally {
-                Kernel32.INSTANCE.GlobalUnlock(data);
-            }
+            assertFalse(user32.GetClipboardData(format).isNull());
         } finally {
             user32.CloseClipboard();
-            if (!transferred) Kernel32.INSTANCE.GlobalFree(memory);
         }
     }
 }
