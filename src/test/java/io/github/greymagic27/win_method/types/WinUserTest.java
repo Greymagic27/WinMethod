@@ -58,6 +58,7 @@ import static io.github.greymagic27.win_method.types.WinUser.MB_YESNO;
 import static io.github.greymagic27.win_method.types.WinUser.MF_BYCOMMAND;
 import static io.github.greymagic27.win_method.types.WinUser.MF_BYPOSITION;
 import static io.github.greymagic27.win_method.types.WinUser.MF_CHECKED;
+import static io.github.greymagic27.win_method.types.WinUser.MF_GRAYED;
 import static io.github.greymagic27.win_method.types.WinUser.MF_POPUP;
 import static io.github.greymagic27.win_method.types.WinUser.MF_SEPARATOR;
 import static io.github.greymagic27.win_method.types.WinUser.MF_STRING;
@@ -269,6 +270,7 @@ class WinUserTest {
         assertEquals(0x00000400, MF_BYPOSITION);
         assertEquals(0x00000008, MF_CHECKED);
         assertEquals(0x00000000, MF_BYCOMMAND);
+        assertEquals(0x00000001, MF_GRAYED);
     }
 
     @Test
