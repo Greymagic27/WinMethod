@@ -1,15 +1,65 @@
 package io.github.greymagic27.win_method;
 
-import io.github.greymagic27.win_method.WinDef.ULONG;
+import io.github.greymagic27.win_method.WinNT.HRESULT;
+import io.github.greymagic27.win_method.platform.MfPlat;
+import java.lang.invoke.MethodHandle;
+import java.lang.reflect.Method;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NativeCOMLibraryTest {
 
+    private ComTestMethods object;
+    private NativeCOMLibrary lib;
 
-    private interface ComTestMethods extends COMLibrary {
-        @VTable(2)
-        ULONG Release();
+    @BeforeEach
+    void setUp() {
+        try (Memory out = new Memory(8)) {
+            HRESULT hr = MfPlat.INSTANCE.MFCreateMediaType(out);
+            assertTrue(hr.intValue() >= 0);
+            Pointer instance = out.getPointer(0);
+            object = COMLibrary.load(ComTestMethods.class, instance);
+            lib = new NativeCOMLibrary(instance);
+        }
+    }
 
-        @VTable(1)
-        ULONG AddRef();
+    @AfterEach
+    void tearDown() {
+        object.Release();
+    }
+
+    @Test
+    void testHandleCaching() throws NoSuchMethodException {
+        Method method = ComTestMethods.class.getMethod("AddRef");
+        MethodHandle handle1 = lib.handleFor(method);
+        MethodHandle handle2 = lib.handleFor(method);
+        assertNotNull(handle1);
+        assertNotNull(handle2);
+        assertSame(handle1, handle2);
+    }
+
+    @Test
+    void testHandleUsesVTablePosition() throws Throwable {
+        Method method = ComTestMethods.class.getMethod("AddRef");
+        int count = (int) lib.handleFor(method).invokeWithArguments();
+        assertEquals(2, count);
+        assertEquals(1, object.Release().intValue());
+    }
+
+    @Test
+    void testMissingVTableAnnotation() throws NoSuchMethodException {
+        @SuppressWarnings("unused")
+        interface MockFunction extends COMLibrary {
+            void NonExistent();
+        }
+        Method method = MockFunction.class.getMethod("NonExistent");
+        assertThrows(IllegalStateException.class, () -> lib.handleFor(method));
     }
 }
