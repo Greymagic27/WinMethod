@@ -74,10 +74,10 @@ class TypeMapperTest {
 
     @Test
     void testLayoutMappings() {
-        for (Class<?> type : List.of(int.class, Integer.class, LONG.class, UINT.class, DWORD.class, COLORREF.class, LCID.class, HRESULT.class)) {
+        for (Class<?> type : List.of(int.class, Integer.class, LONG.class, UINT.class, DWORD.class, COLORREF.class, LCID.class, HRESULT.class, ULONG.class)) {
             assertEquals(JAVA_INT, TypeMapper.layoutMappings(type));
         }
-        for (Class<?> type : List.of(long.class, Long.class, LRESULT.class, LPARAM.class, WPARAM.class, UINT_PTR.class, ULONG_PTR.class, LONG_PTR.class, DWORD_PTR.class, ULONG.class, ULONGLONG.class, SIZE_T.class)) {
+        for (Class<?> type : List.of(long.class, Long.class, LRESULT.class, LPARAM.class, WPARAM.class, UINT_PTR.class, ULONG_PTR.class, LONG_PTR.class, DWORD_PTR.class, ULONGLONG.class, SIZE_T.class)) {
             assertEquals(ValueLayout.JAVA_LONG, TypeMapper.layoutMappings(type));
         }
         for (Class<?> type : List.of(short.class, Short.class, WORD.class, ATOM.class, SHORT.class, USHORT.class)) {
@@ -865,7 +865,7 @@ class TypeMapperTest {
     @Test
     void testToNative_ULONGNull() {
         try (Arena arena = Arena.ofConfined()) {
-            assertEquals(0L, TypeMapper.toNative(null, ULONG.class, arena));
+            assertEquals(0, TypeMapper.toNative(null, ULONG.class, arena));
         }
     }
 
