@@ -42,9 +42,7 @@ public final class NativeLibrary {
         MemorySegment address = lookup.find(symbol).orElseThrow(() -> new UnsatisfiedLinkError("Symbol not found: " + symbol));
         Class<?>[] paramTypes = method.getParameterTypes();
         MemoryLayout[] argLayouts = new MemoryLayout[paramTypes.length];
-        for (int i = 0; i < paramTypes.length; i++) {
-            argLayouts[i] = TypeMapper.layoutMappings(paramTypes[i]);
-        }
+        for (int i = 0; i < paramTypes.length; i++) argLayouts[i] = TypeMapper.layoutMappings(paramTypes[i]);
         MemoryLayout returnLayout = TypeMapper.layoutMappings(method.getReturnType());
         FunctionDescriptor descriptor = returnLayout == null ? FunctionDescriptor.ofVoid(argLayouts) : FunctionDescriptor.of(returnLayout, argLayouts);
         return linker.downcallHandle(address, descriptor);
