@@ -8,9 +8,11 @@ public class VTableTest {
 
     @Test
     void testValues() {
+        assertEquals(2, ComTestMethods.class, "Release");
+        assertEquals(1, ComTestMethods.class, "AddRef");
     }
 
-    @SuppressWarnings("unused")
+    @SuppressWarnings("SameParameterValue")
     private void assertEquals(int expected, @NonNull Class<?> interfaceType, String methodName) {
         try {
             Assertions.assertEquals(expected, interfaceType.getDeclaredMethod(methodName).getAnnotation(COMLibrary.VTable.class).value());
