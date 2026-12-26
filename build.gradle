@@ -133,3 +133,40 @@ abstract class CheckStructSize extends DefaultTask {
 }
 
 tasks.register("checkStructSize", CheckStructSize)
+
+abstract class CheckVTablePos extends DefaultTask {
+
+    @Inject
+    abstract ExecOperations getExecOperations()
+
+    @Inject
+    abstract FileSystemOperations getFileSystemOperations()
+
+    @TaskAction
+    void run() {
+        def vswhere = "C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer\\vswhere.exe"
+        def stdout = new ByteArrayOutputStream()
+        execOperations.exec {
+            commandLine vswhere, "-latest", "-products", "*",
+                    "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+                    "-property", "installationPath"
+            standardOutput = stdout
+        }
+        def vsInstallPath = stdout.toString().trim()
+        def vcvarsall = "${vsInstallPath}\\VC\\Auxiliary\\Build\\vcvarsall.bat"
+        execOperations.exec {
+            workingDir "tools"
+            commandLine "cmd", "/c", "\"${vcvarsall}\" x64 && cl /EHsc VTablePosition.cpp"
+        }
+        def runOutput = new ByteArrayOutputStream()
+        execOperations.exec {
+            workingDir "tools"
+            commandLine "cmd", "/c", "VTablePosition.exe"
+            standardOutput = runOutput
+        }
+        fileSystemOperations.delete { delete "tools/VTablePosition.exe", "tools/VTablePosition.obj" }
+        logger.lifecycle(runOutput.toString())
+    }
+}
+
+tasks.register("checkVtablePos", CheckVTablePos)
