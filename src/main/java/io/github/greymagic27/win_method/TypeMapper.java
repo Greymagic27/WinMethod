@@ -107,17 +107,11 @@ public final class TypeMapper {
         if (javaType == BOOL.class) {
             return ((BOOL) value).intValue();
         }
-        if (javaType == LONG.class) {
-            return ((LONG) value).intValue();
-        }
         if (javaType == SHORT.class) {
             return ((SHORT) value).shortValue();
         }
         if (javaType == WCHAR.class) {
             return ((WCHAR) value).charValue();
-        }
-        if (javaType == ULONG.class) {
-            return ((ULONG) value).longValue();
         }
         if (javaType == USHORT.class) {
             return ((USHORT) value).shortValue();
@@ -213,9 +207,6 @@ public final class TypeMapper {
         }
         if (returnType == WCHAR.class) {
             return new WCHAR((Character) raw);
-        }
-        if (returnType == ULONG.class) {
-            return new ULONG((Long) raw);
         }
         if (returnType == USHORT.class) {
             return new USHORT((Short) raw);
