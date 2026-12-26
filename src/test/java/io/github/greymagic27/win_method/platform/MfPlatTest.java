@@ -1,7 +1,6 @@
 package io.github.greymagic27.win_method.platform;
 
 import io.github.greymagic27.win_method.COMLibrary;
-import io.github.greymagic27.win_method.ComTestMethods;
 import io.github.greymagic27.win_method.Memory;
 import io.github.greymagic27.win_method.Pointer;
 import io.github.greymagic27.win_method.WinNT.HRESULT;
@@ -19,7 +18,7 @@ class MfPlatTest {
             assertEquals(0, result.intValue());
             Pointer mediaTypePointer = ppMfType.getPointer(0);
             assertNotNull(mediaTypePointer);
-            ComTestMethods mediaType = COMLibrary.load(ComTestMethods.class, mediaTypePointer);
+            COMLibrary mediaType = COMLibrary.load(COMLibrary.class, mediaTypePointer);
             assertEquals(0, mediaType.Release().intValue());
         }
     }

@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NativeCOMLibraryTest {
 
-    private ComTestMethods object;
+    private COMLibrary object;
     private NativeCOMLibrary lib;
 
     @BeforeEach
@@ -25,7 +25,7 @@ class NativeCOMLibraryTest {
             HRESULT hr = MfPlat.INSTANCE.MFCreateMediaType(out);
             assertTrue(hr.intValue() >= 0);
             Pointer instance = out.getPointer(0);
-            object = COMLibrary.load(ComTestMethods.class, instance);
+            object = COMLibrary.load(COMLibrary.class, instance);
             lib = new NativeCOMLibrary(instance);
         }
     }
@@ -37,7 +37,7 @@ class NativeCOMLibraryTest {
 
     @Test
     void testHandleCaching() throws NoSuchMethodException {
-        Method method = ComTestMethods.class.getMethod("AddRef");
+        Method method = COMLibrary.class.getMethod("AddRef");
         MethodHandle handle1 = lib.handleFor(method);
         MethodHandle handle2 = lib.handleFor(method);
         assertNotNull(handle1);
@@ -47,7 +47,7 @@ class NativeCOMLibraryTest {
 
     @Test
     void testHandleUsesVTablePosition() throws Throwable {
-        Method method = ComTestMethods.class.getMethod("AddRef");
+        Method method = COMLibrary.class.getMethod("AddRef");
         int count = (int) lib.handleFor(method).invokeWithArguments();
         assertEquals(2, count);
         assertEquals(1, object.Release().intValue());

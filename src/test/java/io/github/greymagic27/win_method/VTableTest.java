@@ -8,8 +8,8 @@ public class VTableTest {
 
     @Test
     void testValues() {
-        assertEquals(2, ComTestMethods.class, "Release");
-        assertEquals(1, ComTestMethods.class, "AddRef");
+        assertEquals(2, COMLibrary.class, "Release");
+        assertEquals(1, COMLibrary.class, "AddRef");
     }
 
     @SuppressWarnings("SameParameterValue")

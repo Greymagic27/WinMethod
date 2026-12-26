@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class COMLibraryTest {
 
     Pointer instance;
-    ComTestMethods object;
+    COMLibrary object;
 
     @BeforeEach
     void setUp() {
@@ -26,7 +26,7 @@ class COMLibraryTest {
             assertTrue(hr.intValue() >= 0);
             instance = out.getPointer(0);
         }
-        object = COMLibrary.load(ComTestMethods.class, instance);
+        object = COMLibrary.load(COMLibrary.class, instance);
     }
 
     @AfterEach
@@ -66,7 +66,7 @@ class COMLibraryTest {
 
     @Test
     void testMultipleInstances() {
-        ComTestMethods second = COMLibrary.load(ComTestMethods.class, instance);
+        COMLibrary second = COMLibrary.load(COMLibrary.class, instance);
         assertNotSame(object, second);
         assertEquals(2, object.AddRef().intValue());
         assertEquals(1, second.Release().intValue());

@@ -1,5 +1,6 @@
 package io.github.greymagic27.win_method;
 
+import io.github.greymagic27.win_method.WinDef.ULONG;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -40,6 +41,12 @@ public interface COMLibrary {
     }
 
     Pointer pointer();
+
+    @VTable(2)
+    ULONG Release();
+
+    @VTable(1)
+    ULONG AddRef();
 
     @Retention(RetentionPolicy.RUNTIME)
     @Target(ElementType.METHOD)
