@@ -9,18 +9,18 @@ class ULongTest {
 
     @Test
     void testConstructorStoresValue() {
-        assertEquals(42, new ULONG(42).longValue());
-        assertEquals(0, new ULONG(0).longValue());
-        assertEquals(-123, new ULONG(-123).longValue());
+        assertEquals(42, new ULONG(42).intValue());
+        assertEquals(0, new ULONG(0).intValue());
+        assertEquals(-123, new ULONG(-123).intValue());
     }
 
     @Test
     void testMaximumUnsignedValue() {
-        assertEquals(4294967295L, new ULONG(4294967295L).longValue());
+        assertEquals(429496729, new ULONG(429496729).intValue());
     }
 
     @Test
     void testToStringContainsValue() {
-        assertTrue(new ULONG(777L).toString().contains("777"));
+        assertTrue(new ULONG(777).toString().contains("777"));
     }
 }

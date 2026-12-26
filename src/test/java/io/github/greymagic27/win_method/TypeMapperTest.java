@@ -856,9 +856,9 @@ class TypeMapperTest {
     @Test
     void testToNative_ULONG() {
         try (Arena arena = Arena.ofConfined()) {
-            ULONG value = new ULONG(9999L);
+            ULONG value = new ULONG(9999);
             Object result = TypeMapper.toNative(value, ULONG.class, arena);
-            assertEquals(9999L, result);
+            assertEquals(9999, result);
         }
     }
 
@@ -1463,9 +1463,9 @@ class TypeMapperTest {
 
     @Test
     void testFromNative_ULONG() {
-        Object result = TypeMapper.fromNative(9999L, ULONG.class);
+        Object result = TypeMapper.fromNative(9999, ULONG.class);
         assertInstanceOf(ULONG.class, result);
-        assertEquals(9999L, ((ULONG) result).longValue());
+        assertEquals(9999L, ((ULONG) result).intValue());
     }
 
     @Test
