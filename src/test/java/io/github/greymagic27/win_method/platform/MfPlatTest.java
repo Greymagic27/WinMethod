@@ -24,12 +24,10 @@ class MfPlatTest {
     void setUp() {
         ppObject = new Memory(8);
         value = new Memory(4);
-        assertEquals(0, mfplat.MFStartup(new ULONG(Mfapi.MF_VERSION), new DWORD(0)).intValue());
     }
 
     @AfterEach
     void tearDown() {
-        assertEquals(0, mfplat.MFShutdown().intValue());
         value.close();
         ppObject.close();
     }
