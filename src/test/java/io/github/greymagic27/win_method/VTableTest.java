@@ -1,5 +1,11 @@
 package io.github.greymagic27.win_method;
 
+import io.github.greymagic27.win_method.platform.com.IMFAttributes;
+import io.github.greymagic27.win_method.platform.com.IMFMediaBuffer;
+import io.github.greymagic27.win_method.platform.com.IMFSample;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -10,14 +16,39 @@ public class VTableTest {
     void testValues() {
         assertEquals(2, COMLibrary.class, "Release");
         assertEquals(1, COMLibrary.class, "AddRef");
+        assertEquals(30, IMFAttributes.class, "GetCount");
+        assertEquals(7, IMFMediaBuffer.class, "GetMaxLength");
+        assertEquals(39, IMFSample.class, "GetBufferCount");
     }
 
-    @SuppressWarnings("SameParameterValue")
-    private void assertEquals(int expected, @NonNull Class<?> interfaceType, String methodName) {
-        try {
-            Assertions.assertEquals(expected, interfaceType.getDeclaredMethod(methodName).getAnnotation(COMLibrary.VTable.class).value());
-        } catch (NoSuchMethodException e) {
-            throw new RuntimeException(e);
+    @Test
+    void testAllMethodsHaveVTableAnnotations() throws IOException {
+        StringBuilder errors = new StringBuilder();
+        try (var files = Files.walk(Path.of("build/classes/java/main/io/github/greymagic27/win_method/platform/com"))) {
+            files.filter(path -> path.toString().endsWith(".class")).forEach(path -> {
+                try {
+                    Class<?> type = Class.forName("io.github.greymagic27.win_method.platform.com." + path.getFileName().toString().replace(".class", ""));
+                    for (var method : type.getDeclaredMethods()) {
+                        if (method.getAnnotation(COMLibrary.VTable.class) == null) {
+                            errors.append(type.getName()).append(".").append(method.getName()).append(" is missing @VTable annotation\n");
+                        }
+                    }
+                } catch (ClassNotFoundException e) {
+                    throw new RuntimeException(e);
+                }
+            });
         }
+        Assertions.assertTrue(errors.isEmpty(), errors.toString());
+    }
+
+    private void assertEquals(int expected, @NonNull Class<?> interfaceType, String methodName) {
+        for (var method : interfaceType.getDeclaredMethods()) {
+            if (!method.getName().equals(methodName)) continue;
+            COMLibrary.VTable vTable = method.getAnnotation(COMLibrary.VTable.class);
+            if (vTable == null) throw new AssertionError(methodName + " in " + interfaceType.getName() + " has no @VTable annotation");
+            Assertions.assertEquals(expected, vTable.value());
+            return;
+        }
+        throw new AssertionError("Method not found: " + interfaceType.getName() + "." + methodName);
     }
 }
