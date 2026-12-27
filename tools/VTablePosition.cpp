@@ -12,6 +12,8 @@ int main()
     PRINT_VTABLE(IUnknown, Release)
     PRINT_VTABLE(IUnknown, AddRef)
     PRINT_VTABLE(IMFAttributes, GetCount)
+    PRINT_VTABLE(IMFAttributes, SetGUID)
+    PRINT_VTABLE(IMFAttributes, GetGUID)
     PRINT_VTABLE(IMFMediaBuffer, GetMaxLength)
     PRINT_VTABLE(IMFSample, GetBufferCount)
 	return 0;

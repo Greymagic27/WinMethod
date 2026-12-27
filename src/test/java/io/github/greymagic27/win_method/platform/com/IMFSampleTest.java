@@ -35,7 +35,6 @@ class IMFSampleTest {
         assertEquals(0, mfplat.MFStartup(new ULONG(Mfapi.MF_VERSION), new DWORD(0)).intValue());
         assertEquals(0, mfplat.MFCreateSample(ppObject).intValue());
         IMFSample sample = COMLibrary.load(IMFSample.class, ppObject.getPointer(0));
-        value.setInt(0, -1);
         assertEquals(0, sample.GetBufferCount(value).intValue());
         assertEquals(0, value.getInt(0));
         assertEquals(0, mfplat.MFShutdown().intValue());

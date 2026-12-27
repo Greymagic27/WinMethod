@@ -17,6 +17,8 @@ public class VTableTest {
         assertEquals(2, COMLibrary.class, "Release");
         assertEquals(1, COMLibrary.class, "AddRef");
         assertEquals(30, IMFAttributes.class, "GetCount");
+        assertEquals(24, IMFAttributes.class, "SetGUID");
+        assertEquals(10, IMFAttributes.class, "GetGUID");
         assertEquals(7, IMFMediaBuffer.class, "GetMaxLength");
         assertEquals(39, IMFSample.class, "GetBufferCount");
     }

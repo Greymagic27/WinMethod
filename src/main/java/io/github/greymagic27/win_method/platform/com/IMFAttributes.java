@@ -3,6 +3,7 @@ package io.github.greymagic27.win_method.platform.com;
 import io.github.greymagic27.win_method.COMLibrary;
 import io.github.greymagic27.win_method.Pointer;
 import io.github.greymagic27.win_method.WinNT.HRESULT;
+import io.github.greymagic27.win_method.types.GuidDef;
 
 /// Provides a generic way to store key/value pairs on an object. The keys are GUIDs, and the values can be any of the following data types: UINT32, UINT64, double, GUID, wide-character string, byte array, or IUnknown pointer. The standard implementation of this interface holds a thread lock while values are added, deleted, or retrieved
 public interface IMFAttributes extends COMLibrary {
@@ -13,4 +14,20 @@ public interface IMFAttributes extends COMLibrary {
     /// @return The method returns an {@link HRESULT}. Possible values include, but are not limited to, {@code S_OK}
     @VTable(30)
     HRESULT GetCount(Pointer pcItems);
+
+    /// Associates a GUID value with a key
+    ///
+    /// @param guidKey GUID that identifies the value to set. If this key already exists, the method overwrites the old value
+    /// @param guidValue New value for this key
+    /// @return The method returns an HRESULT. Possible values include, but are not limited to, {@code S_OK} and {@code E_OUTOFMEMORY}
+    @VTable(24)
+    HRESULT SetGUID(GuidDef.GUID guidKey, GuidDef.GUID guidValue);
+
+    /// Retrieves a GUID value associated with a key
+    ///
+    /// @param guidKey GUID that identifies which value to retrieve. The attribute type must be {@code MF_ATTRIBUTE_GUID}
+    /// @param pguidValue Receives a GUID value. If the key is found and the data type is GUID, the method copies the value into this parameter. Otherwise, the original value of this parameter is not changed
+    /// @return The method returns an {@link HRESULT}. Possible values include, but are not limited to, {@code S_OK}, {@code MF_E_ATTRIBUTENOTFOUND} and {@code MF_E_INVALIDTYPE}
+    @VTable(10)
+    HRESULT GetGUID(GuidDef.GUID guidKey, Pointer pguidValue);
 }

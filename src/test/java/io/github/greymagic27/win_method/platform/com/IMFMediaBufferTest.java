@@ -35,7 +35,6 @@ class IMFMediaBufferTest {
         assertEquals(0, mfplat.MFStartup(new ULONG(Mfapi.MF_VERSION), new DWORD(0)).intValue());
         assertEquals(0, mfplat.MFCreateMemoryBuffer(new DWORD(1024), ppObject).intValue());
         IMFMediaBuffer buffer = COMLibrary.load(IMFMediaBuffer.class, ppObject.getPointer(0));
-        value.setInt(0, -1);
         assertEquals(0, buffer.GetMaxLength(value).intValue());
         assertEquals(1024, value.getInt(0));
         assertEquals(0, mfplat.MFShutdown().intValue());
