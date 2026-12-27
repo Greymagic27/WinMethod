@@ -54,7 +54,11 @@ tasks.named("publishToMavenCentral") {
 }
 tasks.named("check") {
     if (!providers.environmentVariable("CI").isPresent()) {
-        dependsOn("publishToMavenLocal")
+        if (version.toString().contains("SNAPSHOT")) {
+            dependsOn("publishToMavenCentral")
+        } else {
+            dependsOn("publishToMavenLocal")
+        }
     }
 }
 tasks.javadoc {

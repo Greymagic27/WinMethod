@@ -4,7 +4,7 @@ import io.github.greymagic27.win_method.COMLibrary;
 import io.github.greymagic27.win_method.Pointer;
 import io.github.greymagic27.win_method.WinNT.HRESULT;
 
-// TODO: javadoc, tests
+/// Represents a block of memory that contains media data. Use this interface to access the data in the buffer
 public interface IMFMediaBuffer extends COMLibrary {
 
     /// Retrieves the allocated size of the buffer

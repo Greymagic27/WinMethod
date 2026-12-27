@@ -4,7 +4,7 @@ import io.github.greymagic27.win_method.COMLibrary;
 import io.github.greymagic27.win_method.Pointer;
 import io.github.greymagic27.win_method.WinNT.HRESULT;
 
-// TODO: javadoc, tests
+/// Represents a media sample, which is a container object for media data. For video, a sample typically contains one video frame. For audio data, a sample typically contains multiple audio samples, rather than a single sample of audio
 public interface IMFSample extends COMLibrary, IMFAttributes {
 
     /// Retrieves the number of buffers in the sample
