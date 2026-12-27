@@ -33,5 +33,10 @@ public interface GuidDef {
             for (int i = 0; i < 6; i++) Data4[i + 2] = (byte) Integer.parseUnsignedInt(parts[4].substring(i * 2, i * 2 + 2), 16);
             write();
         }
+
+        @Override
+        public String toString() {
+            return String.format("%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X", Data1, Short.toUnsignedInt(Data2), Short.toUnsignedInt(Data3), Byte.toUnsignedInt(Data4[0]), Byte.toUnsignedInt(Data4[1]), Byte.toUnsignedInt(Data4[2]), Byte.toUnsignedInt(Data4[3]), Byte.toUnsignedInt(Data4[4]), Byte.toUnsignedInt(Data4[5]), Byte.toUnsignedInt(Data4[6]), Byte.toUnsignedInt(Data4[7]));
+        }
     }
 }
