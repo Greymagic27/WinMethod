@@ -49,9 +49,6 @@ tasks.withType(JavaCompile).configureEach {
 tasks.withType(Javadoc).configureEach {
     options.addStringOption("Xdoclint:-missing", "-quiet")
 }
-tasks.named("publishToMavenCentral") {
-    dependsOn("publishToMavenLocal")
-}
 tasks.named("check") {
     if (!providers.environmentVariable("CI").isPresent()) {
         if (version.toString().contains("SNAPSHOT")) {
