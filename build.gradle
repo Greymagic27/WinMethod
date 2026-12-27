@@ -7,7 +7,7 @@ plugins {
 }
 
 group = 'io.github.greymagic27'
-version = '1.2.5-SNAPShOT'
+version = '1.2.5-SNAPSHOT'
 def errorProneVersion = '2.54.0'
 
 repositories {
