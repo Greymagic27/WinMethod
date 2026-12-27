@@ -7,10 +7,10 @@ import io.github.greymagic27.win_method.WinNT.LPCWSTR;
 import io.github.greymagic27.win_method.platform.com.IMFAttributes;
 
 /// Interface for Mfreadwrite.dll
-public interface MFReadWrite extends Library {
+public interface MfReadWrite extends Library {
 
     /// The instance
-    MFReadWrite INSTANCE = Library.load(MFReadWrite.class);
+    MfReadWrite INSTANCE = Library.load(MfReadWrite.class);
 
     /// Creates the source reader from a URL
     ///

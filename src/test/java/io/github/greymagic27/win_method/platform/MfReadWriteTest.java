@@ -18,14 +18,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-class MFReadWriteTest {
+class MfReadWriteTest {
 
     @Test
     void testMFCreateSourceReaderFromURL() throws URISyntaxException {
         assertEquals(0, MfPlat.INSTANCE.MFStartup(new ULONG(Mfapi.MF_VERSION), new DWORD(0)).intValue());
         try (Memory ppSourceReader = new Memory(8)) {
             Path wav = Path.of(Objects.requireNonNull(getClass().getResource("/test.wav")).toURI());
-            HRESULT result = MFReadWrite.INSTANCE.MFCreateSourceReaderFromURL(new LPCWSTR(wav.toAbsolutePath().toString()), null, ppSourceReader);
+            HRESULT result = MfReadWrite.INSTANCE.MFCreateSourceReaderFromURL(new LPCWSTR(wav.toAbsolutePath().toString()), null, ppSourceReader);
             assertEquals(0, result.intValue());
             Pointer source = ppSourceReader.getPointer(0);
             assertFalse(source.isNull());

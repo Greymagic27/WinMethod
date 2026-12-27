@@ -34,7 +34,7 @@ public final class TypeMapper {
         if (javaType == float.class || javaType == Float.class) return ValueLayout.JAVA_FLOAT;
         if (javaType == char.class || javaType == Character.class || javaType == WCHAR.class) return ValueLayout.JAVA_CHAR;
         if (javaType == String.class) return ValueLayout.ADDRESS;
-        if (Structure.class.isAssignableFrom(javaType) || Callback.class.isAssignableFrom(javaType) || Pointer.class.isAssignableFrom(javaType)) return ValueLayout.ADDRESS;
+        if (Structure.class.isAssignableFrom(javaType) || Callback.class.isAssignableFrom(javaType) || Pointer.class.isAssignableFrom(javaType) || COMLibrary.class.isAssignableFrom(javaType)) return ValueLayout.ADDRESS;
         if (WORD.class.isAssignableFrom(javaType)) return ValueLayout.JAVA_SHORT;
         if (DWORD.class.isAssignableFrom(javaType) || LONG.class.isAssignableFrom(javaType) || UINT.class.isAssignableFrom(javaType)) return ValueLayout.JAVA_INT;
         if (LONG_PTR.class.isAssignableFrom(javaType) || UINT_PTR.class.isAssignableFrom(javaType)) return ValueLayout.JAVA_LONG;
