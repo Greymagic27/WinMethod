@@ -1,8 +1,11 @@
 package io.github.greymagic27.win_method;
 
 import io.github.greymagic27.win_method.BaseTsd.DWORD_PTR;
+import io.github.greymagic27.win_method.BaseTsd.INT32;
+import io.github.greymagic27.win_method.BaseTsd.INT_PTR;
 import io.github.greymagic27.win_method.BaseTsd.LONG_PTR;
 import io.github.greymagic27.win_method.BaseTsd.SIZE_T;
+import io.github.greymagic27.win_method.BaseTsd.UINT32;
 import io.github.greymagic27.win_method.BaseTsd.UINT_PTR;
 import io.github.greymagic27.win_method.BaseTsd.ULONG_PTR;
 import io.github.greymagic27.win_method.IntSafe.DWORD;
@@ -30,8 +33,6 @@ import io.github.greymagic27.win_method.WinDef.LPCVOID;
 import io.github.greymagic27.win_method.WinDef.LPDWORD;
 import io.github.greymagic27.win_method.WinDef.LPVOID;
 import io.github.greymagic27.win_method.WinDef.LRESULT;
-import io.github.greymagic27.win_method.WinDef.PUCHAR;
-import io.github.greymagic27.win_method.WinDef.PULONG;
 import io.github.greymagic27.win_method.WinDef.UINT;
 import io.github.greymagic27.win_method.WinDef.ULONG;
 import io.github.greymagic27.win_method.WinDef.USHORT;
@@ -74,10 +75,10 @@ class TypeMapperTest {
 
     @Test
     void testLayoutMappings() {
-        for (Class<?> type : List.of(int.class, Integer.class, LONG.class, UINT.class, DWORD.class, COLORREF.class, LCID.class, HRESULT.class, ULONG.class)) {
+        for (Class<?> type : List.of(int.class, Integer.class, LONG.class, UINT.class, DWORD.class, COLORREF.class, LCID.class, HRESULT.class, ULONG.class, INT32.class, UINT32.class)) {
             assertEquals(JAVA_INT, TypeMapper.layoutMappings(type));
         }
-        for (Class<?> type : List.of(long.class, Long.class, LRESULT.class, LPARAM.class, WPARAM.class, UINT_PTR.class, ULONG_PTR.class, LONG_PTR.class, DWORD_PTR.class, ULONGLONG.class, SIZE_T.class)) {
+        for (Class<?> type : List.of(long.class, Long.class, LRESULT.class, LPARAM.class, WPARAM.class, UINT_PTR.class, ULONG_PTR.class, LONG_PTR.class, DWORD_PTR.class, ULONGLONG.class, SIZE_T.class, INT_PTR.class)) {
             assertEquals(ValueLayout.JAVA_LONG, TypeMapper.layoutMappings(type));
         }
         for (Class<?> type : List.of(short.class, Short.class, WORD.class, ATOM.class, SHORT.class, USHORT.class)) {
@@ -101,7 +102,7 @@ class TypeMapperTest {
         for (Class<?> type : List.of(void.class, Void.class)) {
             assertNull(TypeMapper.layoutMappings(type));
         }
-        for (Class<?> type : List.of(String.class, Pointer.class, Structure.class, COMLibrary.class, HANDLE.class, LPVOID.class, LPWSTR.class, LPCWSTR.class, LPDWORD.class, PVOID.class, LPCVOID.class, LPBYTE.class, PHANDLE.class, PCWSTR.class, PULONG.class, PCSTR.class, PUCHAR.class, LPSTR.class)) {
+        for (Class<?> type : List.of(String.class, Pointer.class, Structure.class, COMLibrary.class, HANDLE.class, LPVOID.class, LPWSTR.class, LPCWSTR.class, LPDWORD.class, PVOID.class, LPCVOID.class, LPBYTE.class, PHANDLE.class, PCWSTR.class, PCSTR.class, LPSTR.class)) {
             assertEquals(ValueLayout.ADDRESS, TypeMapper.layoutMappings(type));
         }
         for (Class<?> type : List.of(HWND.class, HDC.class, HBRUSH.class, HICON.class, HCURSOR.class, HINSTANCE.class, HMENU.class, HGDIOBJ.class, HKEY.class, HFONT.class, HDROP.class, HGLOBAL.class, HLOCAL.class)) {
@@ -903,23 +904,6 @@ class TypeMapperTest {
     }
 
     @Test
-    void testToNative_PULONG() {
-        try (Arena arena = Arena.ofConfined()) {
-            MemorySegment segment = arena.allocate(ValueLayout.JAVA_INT);
-            PULONG value = new PULONG(segment);
-            Object result = TypeMapper.toNative(value, PULONG.class, arena);
-            assertEquals(segment, result);
-        }
-    }
-
-    @Test
-    void testToNative_PULONGNull() {
-        try (Arena arena = Arena.ofConfined()) {
-            assertEquals(MemorySegment.NULL, TypeMapper.toNative(null, PULONG.class, arena));
-        }
-    }
-
-    @Test
     void testToNative_PCSTR() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment segment = arena.allocate(8);
@@ -968,19 +952,6 @@ class TypeMapperTest {
         try (Arena arena = Arena.ofConfined()) {
             assertEquals((byte) 0, TypeMapper.toNative(null, BOOLEAN.class, arena));
         }
-    }
-
-    @Test
-    void testToNative_PUCHAR() {
-        MemorySegment segment = MemorySegment.ofAddress(0x1234);
-        PUCHAR puchar = new PUCHAR(segment);
-
-        assertEquals(segment, TypeMapper.toNative(puchar, PUCHAR.class, null));
-    }
-
-    @Test
-    void testToNative_PUCHARNull() {
-        assertEquals(MemorySegment.NULL, TypeMapper.toNative(null, PUCHAR.class, null));
     }
 
     @Test
@@ -1112,6 +1083,42 @@ class TypeMapperTest {
             COMLibrary library = COMLibrary.load(COMLibrary.class, new Pointer(segment));
             assertEquals(segment, TypeMapper.toNative(library, COMLibrary.class, arena));
         }
+    }
+
+    @Test
+    void testToNative_INT_PTR() {
+        INT_PTR value = new INT_PTR(9999L);
+        Object result = TypeMapper.toNative(value, INT_PTR.class, null);
+        assertEquals(9999L, result);
+    }
+
+    @Test
+    void testToNative_INT_PTRNull() {
+        assertEquals(0L, TypeMapper.toNative(null, INT_PTR.class, null));
+    }
+
+    @Test
+    void testToNative_INT32() {
+        INT32 value = new INT32(9999);
+        Object result = TypeMapper.toNative(value, INT32.class, null);
+        assertEquals(9999, result);
+    }
+
+    @Test
+    void testToNative_INT32Null() {
+        assertEquals(0, TypeMapper.toNative(null, INT32.class, null));
+    }
+
+    @Test
+    void testToNative_UINT32() {
+        UINT32 value = new UINT32(9999);
+        Object result = TypeMapper.toNative(value, UINT32.class, null);
+        assertEquals(9999, result);
+    }
+
+    @Test
+    void testToNative_UINT32Null() {
+        assertEquals(0, TypeMapper.toNative(null, UINT32.class, null));
     }
 
     @Test
@@ -1490,14 +1497,6 @@ class TypeMapperTest {
     }
 
     @Test
-    void testFromNative_PULONG() {
-        MemorySegment segment = MemorySegment.ofAddress(0x1234);
-        Object result = TypeMapper.fromNative(segment, PULONG.class);
-        assertInstanceOf(PULONG.class, result);
-        assertEquals(0x1234L, ((PULONG) result).segment.address());
-    }
-
-    @Test
     void testFromNative_PCSTR() {
         MemorySegment segment = MemorySegment.ofAddress(0x5678);
         Object result = TypeMapper.fromNative(segment, PCSTR.class);
@@ -1530,14 +1529,6 @@ class TypeMapperTest {
         Object result2 = TypeMapper.fromNative((byte) -1, BOOLEAN.class);
         assertInstanceOf(BOOLEAN.class, result2);
         assertTrue(((BOOLEAN) result2).booleanValue());
-    }
-
-    @Test
-    void testFromNative_PUCHAR() {
-        MemorySegment segment = MemorySegment.ofAddress(0x1234);
-        PUCHAR result = (PUCHAR) TypeMapper.fromNative(segment, PUCHAR.class);
-        assertInstanceOf(PUCHAR.class, result);
-        assertEquals(segment, result.segment);
     }
 
     @Test
@@ -1592,6 +1583,27 @@ class TypeMapperTest {
         Object result = TypeMapper.fromNative(4096L, SIZE_T.class);
         assertInstanceOf(SIZE_T.class, result);
         assertEquals(4096L, ((SIZE_T) result).longValue());
+    }
+
+    @Test
+    void testFromNative_INT_PTR() {
+        Object result = TypeMapper.fromNative(9999L, INT_PTR.class);
+        assertInstanceOf(INT_PTR.class, result);
+        assertEquals(9999L, ((INT_PTR) result).longValue());
+    }
+
+    @Test
+    void testFromNative_INT32() {
+        Object result = TypeMapper.fromNative(9999, INT32.class);
+        assertInstanceOf(INT32.class, result);
+        assertEquals(9999, ((INT32) result).intValue());
+    }
+
+    @Test
+    void testFromNative_UINT32() {
+        Object result = TypeMapper.fromNative(9999, UINT32.class);
+        assertInstanceOf(UINT32.class, result);
+        assertEquals(9999, ((UINT32) result).intValue());
     }
 
     @Test

@@ -3,7 +3,7 @@ package io.github.greymagic27.win_method.ShellApi;
 import io.github.greymagic27.win_method.WinNT.HANDLE;
 import java.lang.foreign.MemorySegment;
 
-/// A handle to an internal drop structure
+/// A {@link HANDLE} to an internal drop structure
 public class HDROP extends HANDLE {
 
     /// Creates an {@code HDROP} from a memory segment

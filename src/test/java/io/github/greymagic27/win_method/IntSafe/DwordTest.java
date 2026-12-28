@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DwordTest {
+
     @Test
     void testConstructorStoresValue() {
         assertEquals(42, new DWORD(42).intValue());
@@ -21,5 +22,10 @@ class DwordTest {
     @Test
     void testToStringContainsValue() {
         assertTrue(new DWORD(777).toString().contains("777"));
+    }
+
+    @Test
+    void testToStringMaximumUnsignedValue() {
+        assertEquals("4294967295", new DWORD(-1).toString());
     }
 }

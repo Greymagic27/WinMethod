@@ -24,4 +24,9 @@ class UShortTest {
     void testToStringContainsValue() {
         assertTrue(new USHORT((short) 777).toString().contains("777"));
     }
+
+    @Test
+    void testToStringMaximumUnsignedValue() {
+        assertEquals("65535", new USHORT((short) -1).toString());
+    }
 }

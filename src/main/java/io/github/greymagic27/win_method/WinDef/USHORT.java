@@ -1,20 +1,14 @@
 package io.github.greymagic27.win_method.WinDef;
 
+import io.github.greymagic27.win_method.WinNT.SHORT;
 import org.jspecify.annotations.NonNull;
 
-/// An unsigned {@link io.github.greymagic27.win_method.WinNT.SHORT}. The range is 0 through 65535 decimal.
-public class USHORT {
+/// An unsigned {@link SHORT}. The range is 0 through 65535 decimal.
+public class USHORT extends SHORT {
 
-    private final short value;
-
-    /// @param value A {@link Short} value
+    /// @param value A {@link Short value}
     public USHORT(short value) {
-        this.value = value;
-    }
-
-    /// Returns the short value
-    public short shortValue() {
-        return value;
+        super(value);
     }
 
     /// @return Returns the value of {@link #shortValue()} as a string

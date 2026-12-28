@@ -20,6 +20,6 @@ public class ULONGLONG {
     /// @return Returns the value of {@link #longValue()} as a string
     @Override
     public @NonNull String toString() {
-        return String.valueOf(longValue());
+        return Long.toUnsignedString(longValue());
     }
 }

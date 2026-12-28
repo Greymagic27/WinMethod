@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.jspecify.annotations.NonNull;
 
-public class NativeCOMLibrary {
+public final class NativeCOMLibrary {
 
     private static final Linker linker = Linker.nativeLinker();
     private final Pointer instance;

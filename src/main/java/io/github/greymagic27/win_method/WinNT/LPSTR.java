@@ -5,7 +5,7 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.nio.charset.StandardCharsets;
 
-/// A pointer to a null-terminated string of 8-bit Windows (ANSI) characters
+/// A {@link Pointer} to a null-terminated string of 8-bit Windows (ANSI) characters
 public class LPSTR extends Pointer {
 
     /// Creates a pointer from a memory segment

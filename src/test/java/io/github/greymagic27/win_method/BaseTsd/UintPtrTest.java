@@ -23,4 +23,9 @@ class UintPtrTest {
     void testToStringContainsValue() {
         assertTrue(new UINT_PTR(777).toString().contains("777"));
     }
+
+    @Test
+    void testToStringMaximumUnsignedValue() {
+        assertEquals("18446744073709551615", new UINT_PTR(-1L).toString());
+    }
 }

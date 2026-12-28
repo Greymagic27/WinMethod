@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ULongLongTest {
+
     @Test
     void testConstructorStoresValue() {
         assertEquals(42, new ULONGLONG(42).longValue());
@@ -15,11 +16,16 @@ class ULongLongTest {
 
     @Test
     void testMaximumUnsignedValue() {
-        assertEquals(4294967295L, new ULONGLONG(4294967295L).longValue());
+        assertEquals(-1L, new ULONGLONG(-1L).longValue());
     }
 
     @Test
     void testToStringContainsValue() {
         assertTrue(new ULONGLONG(777L).toString().contains("777"));
+    }
+
+    @Test
+    void testToStringMaximumUnsignedValue() {
+        assertEquals("18446744073709551615", new ULONGLONG(-1L).toString());
     }
 }

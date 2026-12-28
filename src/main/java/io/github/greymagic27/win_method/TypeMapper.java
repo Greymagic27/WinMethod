@@ -1,12 +1,12 @@
 package io.github.greymagic27.win_method;
 
+import io.github.greymagic27.win_method.BaseTsd.INT32;
+import io.github.greymagic27.win_method.BaseTsd.INT_PTR;
 import io.github.greymagic27.win_method.BaseTsd.LONG_PTR;
-import io.github.greymagic27.win_method.BaseTsd.UINT_PTR;
 import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.WinDef.BOOL;
 import io.github.greymagic27.win_method.WinDef.BYTE;
 import io.github.greymagic27.win_method.WinDef.UINT;
-import io.github.greymagic27.win_method.WinDef.USHORT;
 import io.github.greymagic27.win_method.WinDef.WORD;
 import io.github.greymagic27.win_method.WinNT.LONG;
 import io.github.greymagic27.win_method.WinNT.LPCWSTR;
@@ -28,16 +28,16 @@ public final class TypeMapper {
         if (javaType == int.class || javaType == Integer.class) return ValueLayout.JAVA_INT;
         if (javaType == boolean.class || javaType == Boolean.class || javaType == BOOL.class) return ValueLayout.JAVA_INT;
         if (javaType == long.class || javaType == Long.class || javaType == ULONGLONG.class) return ValueLayout.JAVA_LONG;
-        if (javaType == short.class || javaType == Short.class || javaType == SHORT.class || javaType == USHORT.class) return ValueLayout.JAVA_SHORT;
+        if (javaType == short.class || javaType == Short.class) return ValueLayout.JAVA_SHORT;
         if (javaType == byte.class || javaType == Byte.class) return ValueLayout.JAVA_BYTE;
         if (javaType == double.class || javaType == Double.class) return ValueLayout.JAVA_DOUBLE;
         if (javaType == float.class || javaType == Float.class) return ValueLayout.JAVA_FLOAT;
         if (javaType == char.class || javaType == Character.class || javaType == WCHAR.class) return ValueLayout.JAVA_CHAR;
         if (javaType == String.class) return ValueLayout.ADDRESS;
         if (Structure.class.isAssignableFrom(javaType) || Callback.class.isAssignableFrom(javaType) || Pointer.class.isAssignableFrom(javaType) || COMLibrary.class.isAssignableFrom(javaType)) return ValueLayout.ADDRESS;
-        if (WORD.class.isAssignableFrom(javaType)) return ValueLayout.JAVA_SHORT;
-        if (DWORD.class.isAssignableFrom(javaType) || LONG.class.isAssignableFrom(javaType) || UINT.class.isAssignableFrom(javaType)) return ValueLayout.JAVA_INT;
-        if (LONG_PTR.class.isAssignableFrom(javaType) || UINT_PTR.class.isAssignableFrom(javaType)) return ValueLayout.JAVA_LONG;
+        if (WORD.class.isAssignableFrom(javaType) || SHORT.class.isAssignableFrom(javaType)) return ValueLayout.JAVA_SHORT;
+        if (DWORD.class.isAssignableFrom(javaType) || LONG.class.isAssignableFrom(javaType) || UINT.class.isAssignableFrom(javaType) || INT32.class.isAssignableFrom(javaType)) return ValueLayout.JAVA_INT;
+        if (LONG_PTR.class.isAssignableFrom(javaType) || INT_PTR.class.isAssignableFrom(javaType)) return ValueLayout.JAVA_LONG;
         if (BYTE.class.isAssignableFrom(javaType)) return ValueLayout.JAVA_BYTE;
         if (javaType == void.class || javaType == Void.class) return null;
         throw new IllegalArgumentException("No native layout mapping for: " + javaType);
@@ -81,8 +81,8 @@ public final class TypeMapper {
         if (LONG_PTR.class.isAssignableFrom(javaType)) {
             return ((LONG_PTR) value).longValue();
         }
-        if (UINT_PTR.class.isAssignableFrom(javaType)) {
-            return ((UINT_PTR) value).longValue();
+        if (INT_PTR.class.isAssignableFrom(javaType)) {
+            return ((INT_PTR) value).longValue();
         }
         if (BYTE.class.isAssignableFrom(javaType)) {
             return ((BYTE) value).byteValue();
@@ -93,6 +93,12 @@ public final class TypeMapper {
         if (UINT.class.isAssignableFrom(javaType)) {
             return ((UINT) value).intValue();
         }
+        if (SHORT.class.isAssignableFrom(javaType)) {
+            return ((SHORT) value).shortValue();
+        }
+        if (INT32.class.isAssignableFrom(javaType)) {
+            return ((INT32) value).intValue();
+        }
         if (javaType == Boolean.class || javaType == boolean.class) {
             return ((Boolean) value) ? 1 : 0;
         }
@@ -102,14 +108,8 @@ public final class TypeMapper {
         if (javaType == BOOL.class) {
             return ((BOOL) value).intValue();
         }
-        if (javaType == SHORT.class) {
-            return ((SHORT) value).shortValue();
-        }
         if (javaType == WCHAR.class) {
             return ((WCHAR) value).charValue();
-        }
-        if (javaType == USHORT.class) {
-            return ((USHORT) value).shortValue();
         }
         if (javaType == ULONGLONG.class) {
             return ((ULONGLONG) value).longValue();
@@ -129,22 +129,6 @@ public final class TypeMapper {
                 throw new RuntimeException(returnType + " needs a (MemorySegment) constructor", e);
             }
         }
-        if (WORD.class.isAssignableFrom(returnType)) {
-            try {
-                short value = (short) raw;
-                return returnType.getConstructor(short.class).newInstance(value);
-            } catch (ReflectiveOperationException e) {
-                throw new RuntimeException("WORD subclass " + returnType + " needs a (short) constructor", e);
-            }
-        }
-        if (DWORD.class.isAssignableFrom(returnType)) {
-            try {
-                int value = (int) raw;
-                return returnType.getConstructor(int.class).newInstance(value);
-            } catch (ReflectiveOperationException e) {
-                throw new RuntimeException("DWORD subclass " + returnType + " needs an (int) constructor", e);
-            }
-        }
         if (Structure.class.isAssignableFrom(returnType)) {
             try {
                 Structure structure = (Structure) returnType.getConstructor().newInstance();
@@ -154,7 +138,23 @@ public final class TypeMapper {
                 throw new RuntimeException(returnType + " needs a (MemorySegment) constructor", e);
             }
         }
-        if (LONG_PTR.class.isAssignableFrom(returnType) || UINT_PTR.class.isAssignableFrom(returnType)) {
+        if (WORD.class.isAssignableFrom(returnType) || SHORT.class.isAssignableFrom(returnType)) {
+            try {
+                short value = (short) raw;
+                return returnType.getConstructor(short.class).newInstance(value);
+            } catch (ReflectiveOperationException e) {
+                throw new RuntimeException("WORD subclass " + returnType + " needs a (short) constructor", e);
+            }
+        }
+        if (DWORD.class.isAssignableFrom(returnType) || LONG.class.isAssignableFrom(returnType) || UINT.class.isAssignableFrom(returnType) || INT32.class.isAssignableFrom(returnType)) {
+            try {
+                int value = (int) raw;
+                return returnType.getConstructor(int.class).newInstance(value);
+            } catch (ReflectiveOperationException e) {
+                throw new RuntimeException("DWORD subclass " + returnType + " needs an (int) constructor", e);
+            }
+        }
+        if (LONG_PTR.class.isAssignableFrom(returnType) || INT_PTR.class.isAssignableFrom(returnType)) {
             try {
                 long value = (long) raw;
                 return returnType.getConstructor(long.class).newInstance(value);
@@ -170,22 +170,6 @@ public final class TypeMapper {
                 throw new RuntimeException(returnType + " needs a (byte) constructor", e);
             }
         }
-        if (LONG.class.isAssignableFrom(returnType)) {
-            try {
-                int value = (int) raw;
-                return returnType.getConstructor(int.class).newInstance(value);
-            } catch (ReflectiveOperationException e) {
-                throw new RuntimeException(returnType + " needs an (int) constructor", e);
-            }
-        }
-        if (UINT.class.isAssignableFrom(returnType)) {
-            try {
-                int value = (int) raw;
-                return returnType.getConstructor(int.class).newInstance(value);
-            } catch (ReflectiveOperationException e) {
-                throw new RuntimeException(returnType + " needs an (int) constructor", e);
-            }
-        }
         if (returnType == String.class) {
             if (raw == null || raw.equals(MemorySegment.NULL)) return null;
             MemorySegment segment = (MemorySegment) raw;
@@ -197,14 +181,8 @@ public final class TypeMapper {
         if (returnType == BOOL.class) {
             return new BOOL((Integer) raw);
         }
-        if (returnType == SHORT.class) {
-            return new SHORT((Short) raw);
-        }
         if (returnType == WCHAR.class) {
             return new WCHAR((Character) raw);
-        }
-        if (returnType == USHORT.class) {
-            return new USHORT((Short) raw);
         }
         if (returnType == ULONGLONG.class) {
             return new ULONGLONG((Long) raw);

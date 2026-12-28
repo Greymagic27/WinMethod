@@ -23,4 +23,9 @@ class UintTest {
     void testToStringContainsValue() {
         assertTrue(new UINT(777).toString().contains("777"));
     }
+
+    @Test
+    void testToStringMaximumUnsignedValue() {
+        assertEquals("4294967295", new UINT(-1).toString());
+    }
 }

@@ -22,6 +22,6 @@ public class DWORD {
     /// @return Returns the value of {@link #intValue()} as a string
     @Override
     public @NonNull String toString() {
-        return String.valueOf(intValue());
+        return Integer.toUnsignedString(intValue());
     }
 }

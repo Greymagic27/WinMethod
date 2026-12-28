@@ -23,4 +23,9 @@ class ULongTest {
     void testToStringContainsValue() {
         assertTrue(new ULONG(777).toString().contains("777"));
     }
+
+    @Test
+    void testToStringMaximumUnsignedValue() {
+        assertEquals("4294967295", new ULONG(-1).toString());
+    }
 }
