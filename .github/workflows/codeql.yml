@@ -26,7 +26,7 @@ jobs:
           - language: c-cpp
             build-mode: none
           - language: java-kotlin
-            build-mode: autobuild
+            build-mode: manual
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
@@ -41,7 +41,14 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
-
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          gradle-version: nightly
+      - name: Set up virtual audio device
+        uses: LABSN/sound-ci-helpers@v1.0.5
+      - name: Build with Gradle
+        run: gradle build
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
         with:
