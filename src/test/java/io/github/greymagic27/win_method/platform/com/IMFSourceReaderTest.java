@@ -55,7 +55,7 @@ class IMFSourceReaderTest {
     void testGetCurrentMediaType() {
         assertEquals(0, reader.GetCurrentMediaType(new DWORD(MF_SOURCE_READER_FIRST_AUDIO_STREAM), ppObject).intValue());
         IMFMediaType mediaType = COMLibrary.load(IMFMediaType.class, ppObject.getPointer(0));
-        try (Memory result = new Memory(16)){
+        try (Memory result = new Memory(16)) {
             assertEquals(0, mediaType.GetGUID(Mfapi.MF_MT_MAJOR_TYPE, result).intValue());
             GuidDef.GUID actual = new GuidDef.GUID();
             actual.useMemory(result.segment);

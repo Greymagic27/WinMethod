@@ -21,7 +21,7 @@ public interface MfPlat extends Library {
     /// Allocates system memory and creates a media buffer to manage it
     ///
     /// @param cbMaxLength Size of the buffer, in bytes
-    /// @param ppBuffer Receives a pointer to the {@link io.github.greymagic27.win_method.platform.com.IMFMediaBuffer} interface of the media buffer. The caller must release the interface
+    /// @param ppBuffer    Receives a pointer to the {@link io.github.greymagic27.win_method.platform.com.IMFMediaBuffer} interface of the media buffer. The caller must release the interface
     /// @return The function returns an {@link HRESULT}. Possible values include, but are not limited to, {@code S_OK} and {@code E_OUTOFMEMORY}
     HRESULT MFCreateMemoryBuffer(DWORD cbMaxLength, Pointer ppBuffer);
 
@@ -39,6 +39,7 @@ public interface MfPlat extends Library {
     HRESULT MFStartup(ULONG version, DWORD dwFlags);
 
     /// Shuts down the Microsoft Media Foundation platform. Call this function once for every call to {@link #MFStartup(ULONG, DWORD)}. Do not call this function from work queue threads
+    ///
     /// @return If this function succeeds, it returns S_OK. Otherwise, it returns an HRESULT error code
     HRESULT MFShutdown();
 }
