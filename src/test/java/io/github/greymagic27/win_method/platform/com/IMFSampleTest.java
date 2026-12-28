@@ -23,7 +23,7 @@ class IMFSampleTest {
         ppObject = new Memory(8);
         value = new Memory(4);
         assertEquals(0, mfplat.MFCreateMediaType(ppObject).intValue());
-        assertEquals(0, mfplat.MFCreateSample(ppObject).intValue()); //TODO: Possibly under sample
+        assertEquals(0, mfplat.MFCreateSample(ppObject).intValue());
         sample = COMLibrary.load(IMFSample.class, ppObject.getPointer(0));
     }
 
