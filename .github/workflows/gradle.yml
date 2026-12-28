@@ -7,14 +7,18 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java-version: [21, 25, 27]
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Set up JDK 27
+      - name: Set up JDK ${{matrix.java-version}}
         uses: actions/setup-java@v6.3.0
         with:
-          java-version: '27'
+          java-version: %{{matrix.java-version}}
           distribution: 'oracle'
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6.5.0
