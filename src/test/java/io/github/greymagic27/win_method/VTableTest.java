@@ -20,7 +20,7 @@ public class VTableTest {
         assertEquals(30, IMFAttributes.class, "GetCount");
         assertEquals(24, IMFAttributes.class, "SetGUID");
         assertEquals(10, IMFAttributes.class, "GetGUID");
-// TODO       assertEquals(21, IMFAttributes.class, "SetUINT32");
+        assertEquals(21, IMFAttributes.class, "SetUINT32");
         assertEquals(7, IMFAttributes.class, "GetUINT32");
         assertEquals(7, IMFMediaBuffer.class, "GetMaxLength");
         assertEquals(39, IMFSample.class, "GetBufferCount");
