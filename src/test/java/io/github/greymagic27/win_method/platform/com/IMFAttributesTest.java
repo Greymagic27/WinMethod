@@ -13,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class IMFAttributesTest {
 
-    private static final MfPlat mfplat = MfPlat.INSTANCE;
     private static final GuidDef.GUID KEY = new GuidDef.GUID("6B29FC40-CA47-1067-B31D-00DD010662DA");
     private static final GuidDef.GUID EXPECTED = new GuidDef.GUID("12345678-1234-5678-90AB-CDEF12345678");
     private Memory ppObject;
@@ -24,13 +23,14 @@ class IMFAttributesTest {
     void setUp() {
         ppObject = new Memory(8);
         value = new Memory(4);
-        assertEquals(0, mfplat.MFCreateMediaType(ppObject).intValue());
+        assertEquals(0, MfPlat.INSTANCE.MFCreateMediaType(ppObject).intValue());
         type = COMLibrary.load(IMFAttributes.class, ppObject.getPointer(0));
     }
 
     @AfterEach
     void tearDown() {
-        mfplat.MFShutdown();
+        assertEquals(0, type.Release().intValue());
+        assertEquals(0, MfPlat.INSTANCE.MFShutdown().intValue());
         value.close();
         ppObject.close();
     }
@@ -43,15 +43,11 @@ class IMFAttributesTest {
 
     @Test
     void testSetGUID() {
-        assertEquals(0, mfplat.MFCreateMediaType(ppObject).intValue());
-        IMFAttributes type = COMLibrary.load(IMFAttributes.class, ppObject.getPointer(0));
         assertEquals(0, type.SetGUID(KEY, EXPECTED).intValue());
     }
 
     @Test
     void testGetGUID() {
-        assertEquals(0, mfplat.MFCreateMediaType(ppObject).intValue());
-        IMFAttributes type = COMLibrary.load(IMFAttributes.class, ppObject.getPointer(0));
         assertEquals(0, type.SetGUID(KEY, EXPECTED).intValue());
         try (Memory result = new Memory(16)) {
             assertEquals(0, type.GetGUID(KEY, result).intValue());
@@ -64,4 +60,16 @@ class IMFAttributesTest {
             assertArrayEquals(EXPECTED.Data4, actual.Data4);
         }
     }
+
+//    @Test TODO
+//    void testSetUINT32() {
+//        assertEquals(0, type.SetUINT32(KEY, new UINT(42)).intValue());
+//    }
+//
+//    @Test
+//    void testGetUINT32() {
+//        assertEquals(0, type.SetUINT32(KEY, new UINT(42)).intValue());
+//        assertEquals(0, type.GetUINT32(KEY, value).intValue());
+//        assertEquals(42, value.getInt(0));
+//    }
 }

@@ -24,7 +24,6 @@ class IMFSourceReaderTest {
     private static final MfPlat mfplat = MfPlat.INSTANCE;
     private Memory ppObject;
     private IMFSourceReader reader;
-    private IMFMediaType type;
 
     @BeforeEach
     void setUp() throws URISyntaxException {
@@ -33,13 +32,11 @@ class IMFSourceReaderTest {
         Path wav = Path.of(Objects.requireNonNull(getClass().getResource("/test.wav")).toURI());
         assertEquals(0, MfReadWrite.INSTANCE.MFCreateSourceReaderFromURL(new LPCWSTR(wav.toAbsolutePath().toString()), null, ppObject).intValue());
         reader = COMLibrary.load(IMFSourceReader.class, ppObject.getPointer(0));
-        type = COMLibrary.load(IMFMediaType.class, ppObject.getPointer(0));
     }
 
     @AfterEach
     void tearDown() {
         assertEquals(0, reader.Release().intValue());
-        assertEquals(0, type.Release().intValue());
         assertEquals(0, mfplat.MFShutdown().intValue());
         ppObject.close();
     }
@@ -57,8 +54,9 @@ class IMFSourceReaderTest {
     @Test
     void testGetCurrentMediaType() {
         assertEquals(0, reader.GetCurrentMediaType(new DWORD(MF_SOURCE_READER_FIRST_AUDIO_STREAM), ppObject).intValue());
+        IMFMediaType mediaType = COMLibrary.load(IMFMediaType.class, ppObject.getPointer(0));
         try (Memory result = new Memory(16)){
-            assertEquals(0, type.GetGUID(Mfapi.MF_MT_MAJOR_TYPE, result).intValue());
+            assertEquals(0, mediaType.GetGUID(Mfapi.MF_MT_MAJOR_TYPE, result).intValue());
             GuidDef.GUID actual = new GuidDef.GUID();
             actual.useMemory(result.segment);
             actual.read();

@@ -30,4 +30,15 @@ public interface IMFAttributes extends COMLibrary {
     /// @return The method returns an {@link HRESULT}. Possible values include, but are not limited to, {@code S_OK}, {@code MF_E_ATTRIBUTENOTFOUND} and {@code MF_E_INVALIDTYPE}
     @VTable(10)
     HRESULT GetGUID(GuidDef.GUID guidKey, Pointer pguidValue);
+
+//    @VTable(21) TODO
+//    HRESULT SetUINT32(GuidDef.GUID guidKey, UINT32 unValue);
+
+    /// Retrieves a UINT32 value associated with a key
+    ///
+    /// @param guidkey GUID that identifies which value to retrieve. The attribute type must be {@link io.github.greymagic27.win_method.types.Mfobjects#MF_ATTRIBUTE_UINT32}
+    /// @param punValue Receives a UINT32 value. If the key is found and the data type is UINT32, the method copies the value into this parameter. Otherwise, the original value of this parameter is not changed
+    /// @return The method returns an HRESULT. Possible values include, but are not limited to, those in [the following table](https://learn.microsoft.com/en-us/windows/win32/api/mfobjects/nf-mfobjects-imfattributes-getuint32)
+    @VTable(7)
+    HRESULT GetUINT32(GuidDef.GUID guidkey, Pointer punValue);
 }
