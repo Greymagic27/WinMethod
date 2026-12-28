@@ -13,6 +13,7 @@ jobs:
         java-version: [ 25, 26, 27 ]
     permissions:
       contents: read
+      checks: write
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Set up JDK ${{matrix.java-version}}
@@ -33,3 +34,5 @@ jobs:
         if: success() || failure()
         with:
           report_paths: '**/build/test-results/test/TEST-*.xml'
+          detailed_summary: true
+          group_suite: true
