@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        java-version: [21, 25, 27]
+        java-version: [25, 26, 27]
     permissions:
       contents: read
     steps:

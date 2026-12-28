@@ -4,6 +4,8 @@
 
 An implementation of my own JNA like bindings for windows libraries, sticking to the C++ structure as much as possible.
 
+This project is built with Java 27, however should be compatible for all Java versions down to Java 25
+
 # Usage
 
 To use this library in your project, you need to declare it as a dependency.
