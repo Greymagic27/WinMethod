@@ -8,6 +8,9 @@ public interface Mfapi {
 
     /// Audio major media type
     GuidDef.GUID MFMediaType_Audio = new GuidDef.GUID("73647561-0000-0010-8000-00AA00389B71");
+
+    /// Uncompressed PCM audio
+    GuidDef.GUID MFAudioFormat_PCM = new GuidDef.GUID("00000001-0000-0010-8000-00AA00389B71");
     /// Major type GUID for a media type
     ///
     /// The major type defines the overall category of the media data. Major types include video, audio, script, and so forth. For a list of possible values, see [Major Media Types](https://learn.microsoft.com/en-us/windows/win32/medfound/media-type-guids)

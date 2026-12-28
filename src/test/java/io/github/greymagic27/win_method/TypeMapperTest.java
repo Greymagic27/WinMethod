@@ -980,10 +980,7 @@ class TypeMapperTest {
 
     @Test
     void testToNative_PUCHARNull() {
-        assertEquals(
-                MemorySegment.NULL,
-                TypeMapper.toNative(null, PUCHAR.class, null)
-        );
+        assertEquals(MemorySegment.NULL, TypeMapper.toNative(null, PUCHAR.class, null));
     }
 
     @Test
@@ -1105,6 +1102,15 @@ class TypeMapperTest {
     void testToNative_SIZE_T_Null() {
         try (Arena arena = Arena.ofConfined()) {
             assertEquals(0L, TypeMapper.toNative(null, SIZE_T.class, arena));
+        }
+    }
+
+    @Test
+    void testToNative_COMLibrary() {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment segment = arena.allocate(ValueLayout.ADDRESS);
+            COMLibrary library = COMLibrary.load(COMLibrary.class, new Pointer(segment));
+            assertEquals(segment, TypeMapper.toNative(library, COMLibrary.class, arena));
         }
     }
 

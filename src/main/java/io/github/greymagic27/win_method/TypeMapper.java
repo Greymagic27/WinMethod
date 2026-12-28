@@ -66,6 +66,9 @@ public final class TypeMapper {
         if (Pointer.class.isAssignableFrom(javaType)) {
             return ((Pointer) value).segment;
         }
+        if (COMLibrary.class.isAssignableFrom(javaType)) {
+            return ((COMLibrary) value).pointer().segment;
+        }
         if (Callback.class.isAssignableFrom(javaType)) {
             return CallbackReference.getStub((Callback) value, CallbackReference.descriptorFor(javaType));
         }

@@ -3,6 +3,7 @@ package io.github.greymagic27.win_method;
 import io.github.greymagic27.win_method.platform.com.IMFAttributes;
 import io.github.greymagic27.win_method.platform.com.IMFMediaBuffer;
 import io.github.greymagic27.win_method.platform.com.IMFSample;
+import io.github.greymagic27.win_method.platform.com.IMFSourceReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,8 +20,12 @@ public class VTableTest {
         assertEquals(30, IMFAttributes.class, "GetCount");
         assertEquals(24, IMFAttributes.class, "SetGUID");
         assertEquals(10, IMFAttributes.class, "GetGUID");
+        assertEquals(21, IMFAttributes.class, "SetUINT32");
+        assertEquals(7, IMFAttributes.class, "GetUINT32");
         assertEquals(7, IMFMediaBuffer.class, "GetMaxLength");
         assertEquals(39, IMFSample.class, "GetBufferCount");
+        assertEquals(7, IMFSourceReader.class, "SetCurrentMediaType");
+        assertEquals(6, IMFSourceReader.class, "GetCurrentMediaType");
     }
 
     @Test

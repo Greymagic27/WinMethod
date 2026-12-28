@@ -1,5 +1,6 @@
 #define CINTERFACE
-#include <mfobjects.h>
+#include <mfidl.h>
+#include <mfreadwrite.h>
 #include <iostream>
 
 #define PRINT_VTABLE(interface, method) \
@@ -14,7 +15,11 @@ int main()
     PRINT_VTABLE(IMFAttributes, GetCount)
     PRINT_VTABLE(IMFAttributes, SetGUID)
     PRINT_VTABLE(IMFAttributes, GetGUID)
+    PRINT_VTABLE(IMFAttributes, SetUINT32)
+    PRINT_VTABLE(IMFAttributes, GetUINT32)
     PRINT_VTABLE(IMFMediaBuffer, GetMaxLength)
     PRINT_VTABLE(IMFSample, GetBufferCount)
+    PRINT_VTABLE(IMFSourceReader, SetCurrentMediaType)
+    PRINT_VTABLE(IMFSourceReader, GetCurrentMediaType)
 	return 0;
 }
