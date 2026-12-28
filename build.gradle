@@ -19,12 +19,6 @@ signing {
     useGpgCmd()
 }
 
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(27))
-    }
-}
-
 dependencies {
     errorprone "com.google.errorprone:error_prone_core:$errorProneVersion"
     implementation "com.google.errorprone:error_prone_annotations:$errorProneVersion"
