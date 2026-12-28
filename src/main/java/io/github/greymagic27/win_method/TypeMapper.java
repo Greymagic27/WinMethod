@@ -9,6 +9,7 @@ import io.github.greymagic27.win_method.WinDef.BYTE;
 import io.github.greymagic27.win_method.WinDef.UINT;
 import io.github.greymagic27.win_method.WinDef.WORD;
 import io.github.greymagic27.win_method.WinNT.LONG;
+import io.github.greymagic27.win_method.WinNT.LONGLONG;
 import io.github.greymagic27.win_method.WinNT.LPCWSTR;
 import io.github.greymagic27.win_method.WinNT.LPSTR;
 import io.github.greymagic27.win_method.WinNT.LPWSTR;
@@ -27,7 +28,7 @@ public final class TypeMapper {
     static @Nullable MemoryLayout layoutMappings(Class<?> javaType) {
         if (javaType == int.class || javaType == Integer.class) return ValueLayout.JAVA_INT;
         if (javaType == boolean.class || javaType == Boolean.class || javaType == BOOL.class) return ValueLayout.JAVA_INT;
-        if (javaType == long.class || javaType == Long.class || javaType == ULONGLONG.class) return ValueLayout.JAVA_LONG;
+        if (javaType == long.class || javaType == Long.class || javaType == ULONGLONG.class || javaType == LONGLONG.class) return ValueLayout.JAVA_LONG;
         if (javaType == short.class || javaType == Short.class) return ValueLayout.JAVA_SHORT;
         if (javaType == byte.class || javaType == Byte.class) return ValueLayout.JAVA_BYTE;
         if (javaType == double.class || javaType == Double.class) return ValueLayout.JAVA_DOUBLE;
@@ -114,6 +115,9 @@ public final class TypeMapper {
         if (javaType == ULONGLONG.class) {
             return ((ULONGLONG) value).longValue();
         }
+        if (javaType == LONGLONG.class) {
+            return ((LONGLONG) value).longValue();
+        }
         return value;
     }
 
@@ -186,6 +190,9 @@ public final class TypeMapper {
         }
         if (returnType == ULONGLONG.class) {
             return new ULONGLONG((Long) raw);
+        }
+        if (returnType == LONGLONG.class) {
+            return new LONGLONG((Long) raw);
         }
         return raw;
     }

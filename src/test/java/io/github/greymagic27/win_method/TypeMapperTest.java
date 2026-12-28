@@ -43,6 +43,7 @@ import io.github.greymagic27.win_method.WinNT.HANDLE;
 import io.github.greymagic27.win_method.WinNT.HRESULT;
 import io.github.greymagic27.win_method.WinNT.LCID;
 import io.github.greymagic27.win_method.WinNT.LONG;
+import io.github.greymagic27.win_method.WinNT.LONGLONG;
 import io.github.greymagic27.win_method.WinNT.LPCWSTR;
 import io.github.greymagic27.win_method.WinNT.LPSTR;
 import io.github.greymagic27.win_method.WinNT.LPWSTR;
@@ -78,7 +79,7 @@ class TypeMapperTest {
         for (Class<?> type : List.of(int.class, Integer.class, LONG.class, UINT.class, DWORD.class, COLORREF.class, LCID.class, HRESULT.class, ULONG.class, INT32.class, UINT32.class)) {
             assertEquals(JAVA_INT, TypeMapper.layoutMappings(type));
         }
-        for (Class<?> type : List.of(long.class, Long.class, LRESULT.class, LPARAM.class, WPARAM.class, UINT_PTR.class, ULONG_PTR.class, LONG_PTR.class, DWORD_PTR.class, ULONGLONG.class, SIZE_T.class, INT_PTR.class)) {
+        for (Class<?> type : List.of(long.class, Long.class, LRESULT.class, LPARAM.class, WPARAM.class, UINT_PTR.class, ULONG_PTR.class, LONG_PTR.class, DWORD_PTR.class, ULONGLONG.class, SIZE_T.class, INT_PTR.class, LONGLONG.class)) {
             assertEquals(ValueLayout.JAVA_LONG, TypeMapper.layoutMappings(type));
         }
         for (Class<?> type : List.of(short.class, Short.class, WORD.class, ATOM.class, SHORT.class, USHORT.class)) {
@@ -1122,6 +1123,18 @@ class TypeMapperTest {
     }
 
     @Test
+    void testToNative_LONGLONG() {
+        LONGLONG value = new LONGLONG(9999L);
+        Object result = TypeMapper.toNative(value, LONGLONG.class, null);
+        assertEquals(9999L, result);
+    }
+
+    @Test
+    void testToNative_LONGLONGNull() {
+        assertEquals(0L, TypeMapper.toNative(null, LONGLONG.class, null));
+    }
+
+    @Test
     void testFromNative_Pointer() {
         MemorySegment segment = MemorySegment.NULL;
         Object result = TypeMapper.fromNative(segment, Pointer.class);
@@ -1604,6 +1617,13 @@ class TypeMapperTest {
         Object result = TypeMapper.fromNative(9999, UINT32.class);
         assertInstanceOf(UINT32.class, result);
         assertEquals(9999, ((UINT32) result).intValue());
+    }
+
+    @Test
+    void testFromNative_LONGLONG() {
+        Object result = TypeMapper.fromNative(9999L, LONGLONG.class);
+        assertInstanceOf(LONGLONG.class, result);
+        assertEquals(9999L, ((LONGLONG) result).longValue());
     }
 
     @Test
