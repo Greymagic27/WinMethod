@@ -1,5 +1,6 @@
 package io.github.greymagic27.win_method.platform.com;
 
+import io.github.greymagic27.win_method.BaseTsd.PUINT32;
 import io.github.greymagic27.win_method.BaseTsd.UINT32;
 import io.github.greymagic27.win_method.COMLibrary;
 import io.github.greymagic27.win_method.Memory;
@@ -38,7 +39,7 @@ class IMFAttributesTest {
 
     @Test
     void testGetCount() {
-        assertEquals(0, type.GetCount(value).intValue());
+        assertEquals(0, type.GetCount(new PUINT32(value)).intValue());
         assertEquals(0, value.getInt(0));
     }
 
@@ -70,7 +71,7 @@ class IMFAttributesTest {
     @Test
     void testGetUINT32() {
         assertEquals(0, type.SetUINT32(KEY, new UINT32(42)).intValue());
-        assertEquals(0, type.GetUINT32(KEY, value).intValue());
+        assertEquals(0, type.GetUINT32(KEY, new PUINT32(value)).intValue());
         assertEquals(42, value.getInt(0));
     }
 }

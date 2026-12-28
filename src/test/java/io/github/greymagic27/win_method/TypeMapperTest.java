@@ -4,6 +4,7 @@ import io.github.greymagic27.win_method.BaseTsd.DWORD_PTR;
 import io.github.greymagic27.win_method.BaseTsd.INT32;
 import io.github.greymagic27.win_method.BaseTsd.INT_PTR;
 import io.github.greymagic27.win_method.BaseTsd.LONG_PTR;
+import io.github.greymagic27.win_method.BaseTsd.PUINT32;
 import io.github.greymagic27.win_method.BaseTsd.SIZE_T;
 import io.github.greymagic27.win_method.BaseTsd.UINT32;
 import io.github.greymagic27.win_method.BaseTsd.UINT_PTR;
@@ -50,6 +51,7 @@ import io.github.greymagic27.win_method.WinNT.LPWSTR;
 import io.github.greymagic27.win_method.WinNT.PCSTR;
 import io.github.greymagic27.win_method.WinNT.PCWSTR;
 import io.github.greymagic27.win_method.WinNT.PHANDLE;
+import io.github.greymagic27.win_method.WinNT.PLONGLONG;
 import io.github.greymagic27.win_method.WinNT.PVOID;
 import io.github.greymagic27.win_method.WinNT.SHORT;
 import io.github.greymagic27.win_method.WinNT.ULONGLONG;
@@ -103,7 +105,7 @@ class TypeMapperTest {
         for (Class<?> type : List.of(void.class, Void.class)) {
             assertNull(TypeMapper.layoutMappings(type));
         }
-        for (Class<?> type : List.of(String.class, Pointer.class, Structure.class, COMLibrary.class, HANDLE.class, LPVOID.class, LPWSTR.class, LPCWSTR.class, LPDWORD.class, PVOID.class, LPCVOID.class, LPBYTE.class, PHANDLE.class, PCWSTR.class, PCSTR.class, LPSTR.class)) {
+        for (Class<?> type : List.of(String.class, Pointer.class, Structure.class, COMLibrary.class, HANDLE.class, LPVOID.class, LPWSTR.class, LPCWSTR.class, LPDWORD.class, PVOID.class, LPCVOID.class, LPBYTE.class, PHANDLE.class, PCWSTR.class, PCSTR.class, LPSTR.class, PLONGLONG.class, PUINT32.class)) {
             assertEquals(ValueLayout.ADDRESS, TypeMapper.layoutMappings(type));
         }
         for (Class<?> type : List.of(HWND.class, HDC.class, HBRUSH.class, HICON.class, HCURSOR.class, HINSTANCE.class, HMENU.class, HGDIOBJ.class, HKEY.class, HFONT.class, HDROP.class, HGLOBAL.class, HLOCAL.class)) {
@@ -1135,6 +1137,32 @@ class TypeMapperTest {
     }
 
     @Test
+    void testToNative_PUINT32() {
+        MemorySegment segment = Arena.ofAuto().allocate(4);
+        PUINT32 value = new PUINT32(segment);
+        Object result = TypeMapper.toNative(value, PUINT32.class, null);
+        assertEquals(segment, result);
+    }
+
+    @Test
+    void testToNative_PUINT32Null() {
+        assertEquals(MemorySegment.NULL, TypeMapper.toNative(null, PUINT32.class, null));
+    }
+
+    @Test
+    void testToNative_PLONGLONG() {
+        MemorySegment segment = Arena.ofAuto().allocate(8);
+        PLONGLONG value = new PLONGLONG(segment);
+        Object result = TypeMapper.toNative(value, PLONGLONG.class, null);
+        assertEquals(segment, result);
+    }
+
+    @Test
+    void testToNative_PLONGLONGNull() {
+        assertEquals(MemorySegment.NULL, TypeMapper.toNative(null, PLONGLONG.class, null));
+    }
+
+    @Test
     void testFromNative_Pointer() {
         MemorySegment segment = MemorySegment.NULL;
         Object result = TypeMapper.fromNative(segment, Pointer.class);
@@ -1624,6 +1652,22 @@ class TypeMapperTest {
         Object result = TypeMapper.fromNative(9999L, LONGLONG.class);
         assertInstanceOf(LONGLONG.class, result);
         assertEquals(9999L, ((LONGLONG) result).longValue());
+    }
+
+    @Test
+    void testFromNative_PLONGLONG() {
+        MemorySegment segment = Arena.ofAuto().allocate(8);
+        Object result = TypeMapper.fromNative(segment, PLONGLONG.class);
+        assertInstanceOf(PLONGLONG.class, result);
+        assertEquals(segment, ((PLONGLONG) result).segment);
+    }
+
+    @Test
+    void testFromNative_PUINT32() {
+        MemorySegment segment = Arena.ofAuto().allocate(4);
+        Object result = TypeMapper.fromNative(segment, PUINT32.class);
+        assertInstanceOf(PUINT32.class, result);
+        assertEquals(segment, ((PUINT32) result).segment);
     }
 
     @Test

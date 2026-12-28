@@ -19,7 +19,10 @@ int main()
     PRINT_VTABLE(IMFAttributes, GetUINT32)
     PRINT_VTABLE(IMFMediaBuffer, GetMaxLength)
     PRINT_VTABLE(IMFSample, GetBufferCount)
+    PRINT_VTABLE(IMFSample, ConvertToContiguousBuffer)
+    PRINT_VTABLE(IMFSample, AddBuffer)
     PRINT_VTABLE(IMFSourceReader, SetCurrentMediaType)
     PRINT_VTABLE(IMFSourceReader, GetCurrentMediaType)
+    PRINT_VTABLE(IMFSourceReader, ReadSample)
 	return 0;
 }

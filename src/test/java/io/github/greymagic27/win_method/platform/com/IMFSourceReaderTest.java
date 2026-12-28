@@ -3,8 +3,11 @@ package io.github.greymagic27.win_method.platform.com;
 import io.github.greymagic27.win_method.COMLibrary;
 import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.Memory;
+import io.github.greymagic27.win_method.Pointer;
+import io.github.greymagic27.win_method.WinDef.LPDWORD;
 import io.github.greymagic27.win_method.WinDef.ULONG;
 import io.github.greymagic27.win_method.WinNT.LPCWSTR;
+import io.github.greymagic27.win_method.WinNT.PLONGLONG;
 import io.github.greymagic27.win_method.platform.MfPlat;
 import io.github.greymagic27.win_method.platform.MfReadWrite;
 import io.github.greymagic27.win_method.types.GuidDef;
@@ -18,6 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import static io.github.greymagic27.win_method.types.MfReadWrite.MF_SOURCE_READER_FIRST_AUDIO_STREAM;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class IMFSourceReaderTest {
 
@@ -61,6 +65,19 @@ class IMFSourceReaderTest {
             actual.useMemory(result.segment);
             actual.read();
             assertEquals(Mfapi.MFMediaType_Audio.toString(), actual.toString());
+        }
+    }
+
+    @Test
+    void testReadSample() {
+        try (Memory streamIndex = new Memory(4); Memory streamFlags = new Memory(4); Memory timestamp = new Memory(8)) {
+            assertEquals(0, reader.ReadSample(new DWORD(MF_SOURCE_READER_FIRST_AUDIO_STREAM), new DWORD(0), new LPDWORD(streamIndex), new LPDWORD(streamFlags), new PLONGLONG(timestamp), ppObject).intValue());
+            assertEquals(0, streamIndex.getInt(0));
+            assertEquals(0, streamFlags.getInt(0));
+            assertEquals(0, timestamp.getInt(0));
+            Pointer sample = ppObject.getPointer(0);
+            assertFalse(sample.isNull());
+            COMLibrary.load(IMFSample.class, sample).Release();
         }
     }
 }

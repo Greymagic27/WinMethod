@@ -24,8 +24,11 @@ public class VTableTest {
         assertEquals(7, IMFAttributes.class, "GetUINT32");
         assertEquals(7, IMFMediaBuffer.class, "GetMaxLength");
         assertEquals(39, IMFSample.class, "GetBufferCount");
+        assertEquals(41, IMFSample.class, "ConvertToContiguousBuffer");
+        assertEquals(42, IMFSample.class, "AddBuffer");
         assertEquals(7, IMFSourceReader.class, "SetCurrentMediaType");
         assertEquals(6, IMFSourceReader.class, "GetCurrentMediaType");
+        assertEquals(9, IMFSourceReader.class, "ReadSample");
     }
 
     @Test

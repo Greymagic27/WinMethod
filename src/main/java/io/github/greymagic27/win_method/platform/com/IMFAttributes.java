@@ -1,5 +1,6 @@
 package io.github.greymagic27.win_method.platform.com;
 
+import io.github.greymagic27.win_method.BaseTsd.PUINT32;
 import io.github.greymagic27.win_method.BaseTsd.UINT32;
 import io.github.greymagic27.win_method.COMLibrary;
 import io.github.greymagic27.win_method.Pointer;
@@ -14,7 +15,7 @@ public interface IMFAttributes extends COMLibrary {
     /// @param pcItems Receives the number of attributes. This parameter must not be NULL. If this parameter is NULL, an access violation occurs
     /// @return The method returns an {@link HRESULT}. Possible values include, but are not limited to, {@code S_OK}
     @VTable(30)
-    HRESULT GetCount(Pointer pcItems);
+    HRESULT GetCount(PUINT32 pcItems);
 
     /// Associates a GUID value with a key
     ///
@@ -46,5 +47,5 @@ public interface IMFAttributes extends COMLibrary {
     /// @param punValue Receives a UINT32 value. If the key is found and the data type is UINT32, the method copies the value into this parameter. Otherwise, the original value of this parameter is not changed
     /// @return The method returns an {@link HRESULT}. Possible values include, but are not limited to, those in [the following table](https://learn.microsoft.com/en-us/windows/win32/api/mfobjects/nf-mfobjects-imfattributes-getuint32)
     @VTable(7)
-    HRESULT GetUINT32(GuidDef.GUID guidkey, Pointer punValue);
+    HRESULT GetUINT32(GuidDef.GUID guidkey, PUINT32 punValue);
 }

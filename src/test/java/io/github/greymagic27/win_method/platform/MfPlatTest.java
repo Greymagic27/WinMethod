@@ -1,8 +1,10 @@
 package io.github.greymagic27.win_method.platform;
 
+import io.github.greymagic27.win_method.BaseTsd.PUINT32;
 import io.github.greymagic27.win_method.COMLibrary;
 import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.Memory;
+import io.github.greymagic27.win_method.WinDef.LPDWORD;
 import io.github.greymagic27.win_method.WinDef.ULONG;
 import io.github.greymagic27.win_method.platform.com.IMFMediaBuffer;
 import io.github.greymagic27.win_method.platform.com.IMFMediaType;
@@ -37,7 +39,7 @@ class MfPlatTest {
         assertEquals(0, mfplat.MFCreateMediaType(ppObject).intValue());
         IMFMediaType mediaType = COMLibrary.load(IMFMediaType.class, ppObject.getPointer(0));
         value.setInt(0, -1);
-        assertEquals(0, mediaType.GetCount(value).intValue());
+        assertEquals(0, mediaType.GetCount(new PUINT32(value)).intValue());
         assertEquals(0, value.getInt(0));
         assertEquals(0, mediaType.Release().intValue());
     }
@@ -46,7 +48,7 @@ class MfPlatTest {
     void testMFCreateMemoryBuffer() {
         assertEquals(0, mfplat.MFCreateMemoryBuffer(new DWORD(1024), ppObject).intValue());
         IMFMediaBuffer buffer = COMLibrary.load(IMFMediaBuffer.class, ppObject.getPointer(0));
-        assertEquals(0, buffer.GetMaxLength(value).intValue());
+        assertEquals(0, buffer.GetMaxLength(new LPDWORD(value)).intValue());
         assertEquals(1024, value.getInt(0));
         assertEquals(0, buffer.Release().intValue());
     }
@@ -56,7 +58,7 @@ class MfPlatTest {
         assertEquals(0, mfplat.MFCreateSample(ppObject).intValue());
         IMFSample sample = COMLibrary.load(IMFSample.class, ppObject.getPointer(0));
         value.setInt(0, -1);
-        assertEquals(0, sample.GetBufferCount(value).intValue());
+        assertEquals(0, sample.GetBufferCount(new LPDWORD(value)).intValue());
         assertEquals(0, value.getInt(0));
         assertEquals(0, sample.Release().intValue());
     }
