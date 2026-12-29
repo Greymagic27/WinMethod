@@ -406,6 +406,23 @@ class Kernel32Test {
         assertArrayEquals(expected, buffer.toArray(ValueLayout.JAVA_BYTE));
     }
 
+    @Test
+    void testFreeLibrary() {
+        HMODULE module = kernel32.LoadLibraryW(new LPCWSTR("msftedit.dll"));
+        assertFalse(module.isNull());
+        assertTrue(kernel32.FreeLibrary(module).booleanValue());
+    }
+
+    @Test
+    void testSetDllDirectory() {
+        try {
+            assertTrue(kernel32.SetDllDirectoryW(new LPCWSTR(tempDir.toString())).booleanValue());
+            assertTrue(kernel32.SetDllDirectoryW(new LPCWSTR("")).booleanValue());
+        } finally {
+            assertTrue(kernel32.SetDllDirectoryW(null).booleanValue());
+        }
+    }
+
     private HANDLE openTestFile() {
         return kernel32.CreateFileW(new LPCWSTR(testFile.toString()), new DWORD(GENERIC_READ), new DWORD(FILE_SHARE_READ), null, new DWORD(3), new DWORD(0), null);
     }

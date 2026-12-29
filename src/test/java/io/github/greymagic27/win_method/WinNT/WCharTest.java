@@ -13,11 +13,10 @@ class WCharTest {
         assertEquals('\uFFFF', new WCHAR('\uFFFF').charValue());
     }
 
-    @SuppressWarnings("UnnecessaryUnicodeEscape")
     @Test
     void testUnicodeCharacter() {
-        WCHAR wchar = new WCHAR('\u03A9');
-        assertEquals('\u03A9', wchar.charValue());
+        WCHAR wchar = new WCHAR('Ω');
+        assertEquals('Ω', wchar.charValue());
         assertEquals("Ω", wchar.toString());
     }
 
@@ -27,8 +26,19 @@ class WCharTest {
     }
 
     @Test
-    void testToStringArray() {
-        WCHAR[] value = {new WCHAR('H'), new WCHAR('e'), new WCHAR('l'), new WCHAR('l'), new WCHAR('o'), new WCHAR('\0'), new WCHAR('X')};
-        assertEquals("Hello", WCHAR.toString(value));
+    void testToStringArrayWithoutNullTerminator() {
+        WCHAR[] value = {new WCHAR('H'), new WCHAR('i')};
+        assertEquals("Hi", WCHAR.toString(value));
+    }
+
+    @Test
+    void testToStringArrayStartingWithNullTerminator() {
+        WCHAR[] value = {new WCHAR('\0'), new WCHAR('H')};
+        assertEquals("", WCHAR.toString(value));
+    }
+
+    @Test
+    void testToStringEmptyArray() {
+        assertEquals("", WCHAR.toString(new WCHAR[0]));
     }
 }

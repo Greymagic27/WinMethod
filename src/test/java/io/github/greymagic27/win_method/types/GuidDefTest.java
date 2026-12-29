@@ -46,6 +46,21 @@ class GuidDefTest {
     }
 
     @Test
+    void testGuidInvalidPartCount() {
+        assertThrows(IllegalArgumentException.class, () -> new GuidDef.GUID("6B29FC40-CA47-1067-00DD010662DA"));
+        assertThrows(IllegalArgumentException.class, () -> new GuidDef.GUID("6B29FC40-CA47-1067-B31D-00DD010662DA-EXTRA"));
+    }
+
+    @Test
+    void testGuidInvalidPartLengths() {
+        assertThrows(IllegalArgumentException.class, () -> new GuidDef.GUID("6B29FC4-CA47-1067-B31D-00DD010662DA"));
+        assertThrows(IllegalArgumentException.class, () -> new GuidDef.GUID("6B29FC40-CA4-1067-B31D-00DD010662DA"));
+        assertThrows(IllegalArgumentException.class, () -> new GuidDef.GUID("6B29FC40-CA47-106-B31D-00DD010662DA"));
+        assertThrows(IllegalArgumentException.class, () -> new GuidDef.GUID("6B29FC40-CA47-1067-B31-00DD010662DA"));
+        assertThrows(IllegalArgumentException.class, () -> new GuidDef.GUID("6B29FC40-CA47-1067-B31D-00DD010662D"));
+    }
+
+    @Test
     void testGuidToString() {
         GuidDef.GUID guid = new GuidDef.GUID("6B29FC40-CA47-1067-B31D-00DD010662DA");
         GuidDef.GUID guid1 = new GuidDef.GUID("F7E34C9A-CA47-9067-BF8D-80DDFF0662DA");

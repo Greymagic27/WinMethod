@@ -30,8 +30,7 @@ public class Window {
         currentHeight = height;
         if (richEditEnabled && (richEdit == null || richEdit.isNull())) {
             richEdit = Kernel32.INSTANCE.LoadLibraryW(new LPCWSTR("msftedit.dll"));
-            if (richEdit.isNull() || richEdit.segment.address() == 0)
-                throw new IllegalStateException("Failed to load msftedit.dll, GetLastError: " + Kernel32.INSTANCE.GetLastError());
+            if (richEdit.isNull()) throw new IllegalStateException("Failed to load msftedit.dll, GetLastError: " + Kernel32.INSTANCE.GetLastError());
         }
         className = new LPCWSTR("WindowClass_" + System.nanoTime());
         HINSTANCE hInstance = Kernel32.INSTANCE.GetModuleHandleW(null);
@@ -63,47 +62,16 @@ public class Window {
         if (position == null) throw new IllegalStateException("Window position must be set using WindowPosition");
         int screenWidth = User32.INSTANCE.GetSystemMetrics(WinUser.SM_CXSCREEN);
         int screenHeight = User32.INSTANCE.GetSystemMetrics(WinUser.SM_CYSCREEN);
-        int x;
-        int y;
-        switch (position) {
-            case CENTER -> {
-                x = (screenWidth - currentWidth) / 2;
-                y = (screenHeight - currentHeight) / 2;
-            }
-            case TOP -> {
-                x = (screenWidth - currentWidth) / 2;
-                y = 0;
-            }
-            case BOTTOM -> {
-                x = (screenWidth - currentWidth) / 2;
-                y = screenHeight - currentHeight;
-            }
-            case LEFT -> {
-                x = 0;
-                y = (screenHeight - currentHeight) / 2;
-            }
-            case RIGHT -> {
-                x = screenWidth - currentWidth;
-                y = (screenHeight - currentHeight) / 2;
-            }
-            case TOP_LEFT -> {
-                x = 0;
-                y = 0;
-            }
-            case TOP_RIGHT -> {
-                x = screenWidth - currentWidth;
-                y = 0;
-            }
-            case BOTTOM_LEFT -> {
-                x = 0;
-                y = screenHeight - currentHeight;
-            }
-            case BOTTOM_RIGHT -> {
-                x = screenWidth - currentWidth;
-                y = screenHeight - currentHeight;
-            }
-            default -> throw new IllegalStateException("Unexpected value: " + position);
-        }
+        int x = switch (position) {
+            case LEFT, TOP_LEFT, BOTTOM_LEFT -> 0;
+            case CENTER, TOP, BOTTOM -> (screenWidth - currentWidth) / 2;
+            case RIGHT, TOP_RIGHT, BOTTOM_RIGHT -> screenWidth - currentWidth;
+        };
+        int y = switch (position) {
+            case TOP, TOP_LEFT, TOP_RIGHT -> 0;
+            case CENTER, LEFT, RIGHT -> (screenHeight - currentHeight) / 2;
+            case BOTTOM, BOTTOM_LEFT, BOTTOM_RIGHT -> screenHeight - currentHeight;
+        };
         User32.INSTANCE.SetWindowPos(currentWindow, null, x, y, currentWidth, currentHeight, new UINT(WinUser.SWP_NOZORDER));
     }
 
@@ -119,6 +87,8 @@ public class Window {
 
     /// Resets window attributes to 0 or null
     public static void reset() {
+        Kernel32.INSTANCE.FreeLibrary(richEdit);
+        richEdit = null;
         currentWindow = null;
         currentHeight = 0;
         currentWidth = 0;

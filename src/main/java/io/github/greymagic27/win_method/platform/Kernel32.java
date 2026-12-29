@@ -155,6 +155,18 @@ public interface Kernel32 extends Library {
     /// @return If the memory object is still locked after decrementing the lock count, the return value is nonzero. If the memory object is unlocked after decrementing the lock count, the return value is zero and {@link #GetLastError()} returns NO_ERROR. If the function fails, the return value is zero and {@link #GetLastError()} returns a value other than NO_ERROR
     BOOL GlobalUnlock(HGLOBAL hMem);
 
+    /// Frees the loaded dynamic-link library (DLL) module and, if necessary, decrements its reference count. When the reference count reaches zero, the module is unloaded from the address space of the calling process and the handle is no longer valid
+    ///
+    /// @param hLibModule A handle to the loaded library module. The {@link Kernel32#LoadLibraryW(LPCWSTR)}, LoadLibraryEx, GetModuleHandle, or GetModuleHandleEx function returns this handle
+    /// @return If the function succeeds, the return value is nonzero. If the function fails, the return value is zero. To get extended error information, call the GetLastError function
+    BOOL FreeLibrary(HMODULE hLibModule);
+
+    /// Adds a directory to the search path used to locate DLLs for the application
+    ///
+    /// @param lpPathName The directory to be added to the search path. If this parameter is an empty string (""), the call removes the current directory from the default DLL search order. If this parameter is NULL, the function restores the default search order
+    /// @return If the function succeeds, the return value is nonzero. If the function fails, the return value is zero
+    BOOL SetDllDirectoryW(LPCWSTR lpPathName);
+
     /// Retrieves the size of the specified file, in bytes
     ///
     /// @param hFile          A {@link HANDLE} to the file

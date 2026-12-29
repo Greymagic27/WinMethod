@@ -64,11 +64,16 @@ class PaintTest {
     }
 
     @Test
+    void testPaintInvalidWindow() {
+        AtomicBoolean called = new AtomicBoolean(false);
+        Paint.paint(null, (_, _, _) -> called.set(true));
+        assertFalse(called.get());
+    }
+
+    @Test
     void testPaintCallbackException() {
-        assertThrows(RuntimeException.class, () ->
-                Paint.paint(hwnd, (_, _, _) -> {
-                    throw new RuntimeException("Test exception");
-                })
-        );
+        assertThrows(RuntimeException.class, () -> Paint.paint(hwnd, (_, _, _) -> {
+            throw new RuntimeException("Test exception");
+        }));
     }
 }
