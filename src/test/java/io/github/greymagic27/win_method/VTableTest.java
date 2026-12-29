@@ -3,6 +3,7 @@ package io.github.greymagic27.win_method;
 import io.github.greymagic27.win_method.platform.com.IMFAttributes;
 import io.github.greymagic27.win_method.platform.com.IMFMediaBuffer;
 import io.github.greymagic27.win_method.platform.com.IMFSample;
+import io.github.greymagic27.win_method.platform.com.IMFSinkWriter;
 import io.github.greymagic27.win_method.platform.com.IMFSourceReader;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -26,9 +27,16 @@ public class VTableTest {
         assertEquals(39, IMFSample.class, "GetBufferCount");
         assertEquals(41, IMFSample.class, "ConvertToContiguousBuffer");
         assertEquals(42, IMFSample.class, "AddBuffer");
+        assertEquals(36, IMFSample.class, "SetSampleTime");
+        assertEquals(38, IMFSample.class, "SetSampleDuration");
         assertEquals(7, IMFSourceReader.class, "SetCurrentMediaType");
         assertEquals(6, IMFSourceReader.class, "GetCurrentMediaType");
         assertEquals(9, IMFSourceReader.class, "ReadSample");
+        assertEquals(5, IMFSinkWriter.class, "BeginWriting");
+        assertEquals(6, IMFSinkWriter.class, "WriteSample");
+        assertEquals(11, IMFSinkWriter.class, "Finalize");
+        assertEquals(3, IMFSinkWriter.class, "AddStream");
+        assertEquals(4, IMFSinkWriter.class, "SetInputMediaType");
     }
 
     @Test

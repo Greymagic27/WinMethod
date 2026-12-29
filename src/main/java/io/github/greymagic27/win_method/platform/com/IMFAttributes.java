@@ -21,7 +21,7 @@ public interface IMFAttributes extends COMLibrary {
     ///
     /// @param guidKey   GUID that identifies the value to set. If this key already exists, the method overwrites the old value
     /// @param guidValue New value for this key
-    /// @return The method returns an HRESULT. Possible values include, but are not limited to, {@code S_OK} and {@code E_OUTOFMEMORY}
+    /// @return The method returns an {@link HRESULT}. Possible values include, but are not limited to, {@code S_OK} and {@code E_OUTOFMEMORY}
     @VTable(24)
     HRESULT SetGUID(GuidDef.GUID guidKey, GuidDef.GUID guidValue);
 

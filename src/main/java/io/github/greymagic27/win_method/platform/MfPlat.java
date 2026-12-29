@@ -15,7 +15,7 @@ public interface MfPlat extends Library {
     /// Creates an empty media type
     ///
     /// @param ppMfType Receives a pointer to the {@link io.github.greymagic27.win_method.platform.com.IMFMediaType} interface. The caller must release the interface
-    /// @return If this function succeeds, it returns S_OK. Otherwise, it returns an HRESULT error code
+    /// @return If this function succeeds, it returns S_OK. Otherwise, it returns an {@link HRESULT} error code
     HRESULT MFCreateMediaType(Pointer ppMfType);
 
     /// Allocates system memory and creates a media buffer to manage it
@@ -40,6 +40,6 @@ public interface MfPlat extends Library {
 
     /// Shuts down the Microsoft Media Foundation platform. Call this function once for every call to {@link #MFStartup(ULONG, DWORD)}. Do not call this function from work queue threads
     ///
-    /// @return If this function succeeds, it returns S_OK. Otherwise, it returns an HRESULT error code
+    /// @return If this function succeeds, it returns S_OK. Otherwise, it returns an {@link HRESULT} error code
     HRESULT MFShutdown();
 }

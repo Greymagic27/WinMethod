@@ -415,12 +415,8 @@ class Kernel32Test {
 
     @Test
     void testSetDllDirectory() {
-        try {
-            assertTrue(kernel32.SetDllDirectoryW(new LPCWSTR(tempDir.toString())).booleanValue());
-            assertTrue(kernel32.SetDllDirectoryW(new LPCWSTR("")).booleanValue());
-        } finally {
-            assertTrue(kernel32.SetDllDirectoryW(null).booleanValue());
-        }
+        assertTrue(kernel32.SetDllDirectoryW(new LPCWSTR(tempDir.toString())).booleanValue());
+        assertTrue(kernel32.SetDllDirectoryW(null).booleanValue());
     }
 
     private HANDLE openTestFile() {

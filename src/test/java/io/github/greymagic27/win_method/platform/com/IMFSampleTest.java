@@ -4,7 +4,10 @@ import io.github.greymagic27.win_method.COMLibrary;
 import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.Memory;
 import io.github.greymagic27.win_method.WinDef.LPDWORD;
+import io.github.greymagic27.win_method.WinDef.ULONG;
+import io.github.greymagic27.win_method.WinNT.LONGLONG;
 import io.github.greymagic27.win_method.platform.MfPlat;
+import io.github.greymagic27.win_method.types.Mfapi;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,7 +25,7 @@ class IMFSampleTest {
     void setUp() {
         ppObject = new Memory(8);
         value = new Memory(4);
-        assertEquals(0, mfplat.MFCreateMediaType(ppObject).intValue());
+        assertEquals(0, mfplat.MFStartup(new ULONG(Mfapi.MF_VERSION), new DWORD(0)).intValue());
         assertEquals(0, mfplat.MFCreateSample(ppObject).intValue());
         sample = COMLibrary.load(IMFSample.class, ppObject.getPointer(0));
     }
@@ -62,5 +65,15 @@ class IMFSampleTest {
         assertEquals(1024, value.getInt(0));
         contiguous.Release();
         buffer.Release();
+    }
+
+    @Test
+    void testSetSampleTime() {
+        assertEquals(0, sample.SetSampleTime(new LONGLONG(10000000)).intValue());
+    }
+
+    @Test
+    void testSetSampleDuration() {
+        assertEquals(0, sample.SetSampleDuration(new LONGLONG(10000000)).intValue());
     }
 }
