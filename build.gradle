@@ -39,6 +39,7 @@ jacocoTestReport {
     reports {
         xml.required = true
         html.required = true
+        csv.required = true
     }
 }
 jacocoTestCoverageVerification {
@@ -46,6 +47,13 @@ jacocoTestCoverageVerification {
         rule {
             limit {
                 counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 1.0
+            }
+        }
+        rule {
+            limit {
+                counter = 'BRANCH'
                 value = 'COVEREDRATIO'
                 minimum = 1.0
             }
