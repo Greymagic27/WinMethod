@@ -2,6 +2,7 @@
 plugins {
     id 'java'
     id 'signing'
+    id 'jacoco'
     id 'net.ltgt.errorprone' version '5.2.0'
     id 'com.vanniktech.maven.publish' version '0.37.0'
 }
@@ -31,8 +32,26 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    finalizedBy jacocoTestReport
 }
-
+jacocoTestReport {
+    dependsOn test
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+jacocoTestCoverageVerification {
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 1.0
+            }
+        }
+    }
+}
 tasks.withType(Test).configureEach {
     jvmArgs '--enable-native-access=ALL-UNNAMED'
 }
@@ -44,6 +63,7 @@ tasks.withType(Javadoc).configureEach {
     options.addStringOption("Xdoclint:-missing", "-quiet")
 }
 tasks.named("check") {
+    dependsOn("jacocoTestCoverageVerification")
     if (!providers.environmentVariable("CI").isPresent()) {
         dependsOn("publishToMavenLocal")
     }

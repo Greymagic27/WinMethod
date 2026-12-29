@@ -3,7 +3,7 @@ on:
   push:
     branches: [ "*" ]
   pull_request:
-    branches: [ "*" ]
+    branches: [ "main" ]
 jobs:
   build:
     runs-on: windows-latest
@@ -24,7 +24,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6.5.0
         with:
-          gradle-version: nightly
+          gradle-version: current
       - name: Set up virtual audio device
         uses: LABSN/sound-ci-helpers@v1.0.5
       - name: Build with Gradle
@@ -35,3 +35,23 @@ jobs:
         with:
           report_paths: '**/build/test-results/test/TEST-*.xml'
           detailed_summary: true
+      - name: JaCoCo Code Coverage Report
+        id: jacoco_reporter
+        uses: PavanMudigonda/jacoco-reporter@v5.2.1
+        with:
+            coverage_results_path: build/reports/jacoco/test/jacocoTestReport.xml
+            coverage_report_name: Coverage
+            coverage_report_title: JaCoCo
+            github_token: ${{ secrets.GITHUB_TOKEN }}
+            skip_check_run: false
+            minimum_coverage: 80
+            fail_below_threshold: true
+            publish_only_summary: false
+      - name: Add Jacocoo report to workflow run summary
+        run: |
+          echo "| Outcome | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "| --- | --- |" >> $GITHUB_STEP_SUMMARY
+          echo "| Code Coverage % | ${{ steps.jacoco_reporter.outputs.coverage_percentage }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| :heavy_check_mark: Number of Lines Covered | ${{ steps.jacoco_reporter.outputs.covered_lines }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| :x: Number of Lines Missed | ${{ steps.jacoco_reporter.outputs.missed_lines }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Total Number of Lines | ${{ steps.jacoco_reporter.outputs.total_lines }} |" >> $GITHUB_STEP_SUMMARY
