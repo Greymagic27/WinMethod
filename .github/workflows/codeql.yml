@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "*" ]
   pull_request:
-    branches: [ "*" ]
+    branches: [ "main" ]
   schedule:
     - cron: '0 12 * * *'
 
@@ -43,7 +43,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6.5.0
         with:
-          gradle-version: nightly
+          gradle-version: current
       - name: Set up virtual audio device
         uses: LABSN/sound-ci-helpers@v1.0.5
       - name: Build with Gradle

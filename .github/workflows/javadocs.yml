@@ -17,7 +17,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6.5.0
         with:
-          gradle-version: release-nightly
+          gradle-version: current
       - run: gradle javadoc
       - uses: actions/upload-pages-artifact@v5.0.1
         with:

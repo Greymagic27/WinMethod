@@ -14,6 +14,30 @@ For Maven, this is done via the pom.xml file. For Gradle, this is done via the b
 
 https://central.sonatype.com/artifact/io.github.greymagic27/WinMethod
 
+# Example code usage
+```java
+package io.github.greymagic27
+
+public class User32 extends Library {
+    
+    User32 INSTANCE = Library.load(User32.class); // You can specify the exact .dll name by doing Library.load(User32.class, "user32.dll")
+
+    int MessageBoxW(HWND hWnd, LPCWSTR lpText, LPCWSTR lpCaption, UINT uType);
+}
+```
+
+You can then use this in your program as follows:
+```java
+package io.github.greymagic27
+
+public class RunProgram {
+    
+    static void main() {
+        User32.INSTANCE.MessageBoxW(null, new LPCWSTR("Displayed message"), new LPCWSTR("Title"), new UINT(0));
+    }
+}
+```
+
 ## Helpful info for me
 
 https://learn.microsoft.com/en-us/windows/win32/winprog/windows-data-types
