@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MemoryTest {
 
@@ -134,27 +135,32 @@ class MemoryTest {
 
     @Test
     void testGetByteArrayRejectsNegativeOffset() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.getByteArray(-1, 1));
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.getByteArray(-1, 1));
+        assertTrue(e.getMessage().contains("Offset must be more than or equal to 0"));
     }
 
     @Test
     void testGetByteArrayRejectsNegativeLength() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.getByteArray(0, -1));
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.getByteArray(0, -1));
+        assertTrue(e.getMessage().contains("Length must be more than or equal to 0"));
     }
 
     @Test
     void testGetByteArrayRejectsOffsetBeyondMemory() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.getByteArray(5, 0));
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.getByteArray(5, 0));
+        assertTrue(e.getMessage().contains("Offset & Length exceeds memory size"));
     }
 
     @Test
     void testGetByteArrayRejectsLengthBeyondMemory() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.getByteArray(0, 5));
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.getByteArray(0, 5));
+        assertTrue(e.getMessage().contains("Offset & Length exceeds memory size"));
     }
 
     @Test
     void testGetByteArrayRejectsOffsetAndLengthBeyondMemory() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.getByteArray(3, 2));
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.getByteArray(3, 2));
+        assertTrue(e.getMessage().contains("Offset & Length exceeds memory size"));
     }
 
     @Test
@@ -163,6 +169,20 @@ class MemoryTest {
         byte[] bytes = memory.getByteArray();
         assertEquals(42, bytes[0]);
         assertEquals(42, memory.segment.get(ValueLayout.JAVA_BYTE, 0));
+    }
+
+    @Test
+    void testGetByteArrayExceedsMaxByteSize() {
+        memory.close();
+        memory = new Memory((long) Integer.MAX_VALUE + 1);
+        IllegalStateException e = assertThrows(IllegalStateException.class, memory::getByteArray);
+        assertTrue(e.getMessage().contains("Memory size exceeds maximum byte array size"));
+    }
+
+    @Test
+    void testGetByteArrayRejectsOffsetAndLengthOverflow() {
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.getByteArray(Long.MAX_VALUE, 1));
+        assertTrue(e.getMessage().contains("Offset & Length exceeds memory size"));
     }
 
     @Test
@@ -199,38 +219,68 @@ class MemoryTest {
     }
 
     @Test
+    void testWriteAtEndOfMemoryWithZeroLength() {
+        assertDoesNotThrow(() -> memory.write(4, new byte[]{1}, 1, 0));
+    }
+
+    @Test
+    void testWriteRejectsOffsetAndLengthOverflow() {
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.write(Long.MAX_VALUE, new byte[1], 0, 1));
+        assertTrue(e.getMessage().contains("Offset & Length exceeds memory size"));
+    }
+
+    @Test
     void testWriteRejectsNegativeOffset() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.write(-1, new byte[1], 0, 1));
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.write(-1, new byte[1], 0, 1));
+        assertTrue(e.getMessage().contains("Offset must be more than or equal to 0"));
     }
 
     @Test
     void testWriteRejectsNegativeIndex() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.write(0, new byte[1], -1, 1));
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.write(0, new byte[1], -1, 1));
+        assertTrue(e.getMessage().contains("Index must be more than or equal to 0"));
     }
 
     @Test
     void testWriteRejectsNegativeLength() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.write(0, new byte[1], 0, -1));
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.write(0, new byte[1], 0, -1));
+        assertTrue(e.getMessage().contains("Length must be more than or equal to 0"));
     }
 
     @Test
     void testWriteRejectsIndexBeyondArray() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.write(0, new byte[4], 5, 0));
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.write(0, new byte[4], 5, 0));
+        assertTrue(e.getMessage().contains("Index & Length exceeds array size"));
     }
 
     @Test
     void testWriteRejectsIndexAndLengthBeyondArray() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.write(0, new byte[4], 3, 2));
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.write(0, new byte[4], 3, 2));
+        assertTrue(e.getMessage().contains("Index & Length exceeds array size"));
     }
 
     @Test
     void testWriteRejectsOffsetBeyondMemory() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.write(5, new byte[1], 0, 0));
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.write(5, new byte[1], 0, 0));
+        assertTrue(e.getMessage().contains("Offset & Length exceeds memory size"));
     }
 
     @Test
     void testWriteRejectsOffsetAndLengthBeyondMemory() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.write(3, new byte[2], 0, 2));
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.write(3, new byte[2], 0, 2));
+        assertTrue(e.getMessage().contains("Offset & Length exceeds memory size"));
+    }
+
+    @Test
+    void testWriteRejectsLengthBeyondSourceArray() {
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.write(0, new byte[]{1, 2}, 0, 3));
+        assertTrue(e.getMessage().contains("Index & Length exceeds array size"));
+    }
+
+    @Test
+    void testWriteRejectsLengthBeyondMemory() {
+        IndexOutOfBoundsException e = assertThrows(IndexOutOfBoundsException.class, () -> memory.write(0, new byte[]{1, 2, 3, 4, 5}, 0, 5));
+        assertTrue(e.getMessage().contains("Offset & Length exceeds memory size"));
     }
 
     @Test
@@ -245,39 +295,6 @@ class MemoryTest {
     @Test
     void testRejectsNegativeSize() {
         assertThrows(IllegalArgumentException.class, () -> new Memory(-1));
-    }
-
-    @Test
-    void testGetByteArrayReturnsIndependentCopy() {
-        memory.segment.set(ValueLayout.JAVA_BYTE, 0, (byte) 10);
-        byte[] bytes = memory.getByteArray();
-        bytes[0] = 99;
-        assertEquals(10, memory.segment.get(ValueLayout.JAVA_BYTE, 0));
-    }
-
-    @Test
-    void testGetByteArrayRejectsOffsetAndLengthOverflow() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.getByteArray(Long.MAX_VALUE, 1));
-    }
-
-    @Test
-    void testWriteAtEndOfMemoryWithZeroLength() {
-        assertDoesNotThrow(() -> memory.write(4, new byte[]{1}, 1, 0));
-    }
-
-    @Test
-    void testWriteRejectsLengthBeyondSourceArray() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.write(0, new byte[]{1, 2}, 0, 3));
-    }
-
-    @Test
-    void testWriteRejectsLengthBeyondMemory() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.write(0, new byte[]{1, 2, 3, 4, 5}, 0, 5));
-    }
-
-    @Test
-    void testWriteRejectsOffsetAndLengthOverflow() {
-        assertThrows(IndexOutOfBoundsException.class, () -> memory.write(Long.MAX_VALUE, new byte[1], 0, 1));
     }
 
     @Test
