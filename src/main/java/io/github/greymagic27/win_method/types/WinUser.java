@@ -448,7 +448,6 @@ public interface WinUser {
     }
 
     /// Contains window class information
-    @SuppressWarnings("unused")
     @Structure.AutoFieldOrder
     class WNDCLASSEXW extends Structure {
         /// The size, in bytes, of this structure
@@ -478,7 +477,6 @@ public interface WinUser {
     }
 
     /// Contains message information from a thread's message queue
-    @SuppressWarnings("unused")
     @Structure.AutoFieldOrder
     class MSG extends Structure {
         /// A {@link io.github.greymagic27.win_method.WinNT.HANDLE} to the window whose window procedure receives the message. This is NULL when the message is a thread message
@@ -496,7 +494,6 @@ public interface WinUser {
     }
 
     /// Contains information for an application. This information can be used to paint the client area of a window owned by that application
-    @SuppressWarnings("unused")
     @Structure.AutoFieldOrder
     class PAINTSTRUCT extends Structure {
         /// A {@link io.github.greymagic27.win_method.WinNT.HANDLE} to the display DC to be used for painting

@@ -34,10 +34,16 @@ class MmSysComTest {
         u.sample = new DWORD(44100);
         u.cb = new DWORD(4096);
         u.ticks = new DWORD(480);
+        u.smpte = new MmSysCom.MMTIME.SMPTE();
+        u.smpte.hour= new BYTE((byte) 1);
+        u.midi = new MmSysCom.MMTIME.MIDI();
+        u.midi.songptrpos = new DWORD(960);
         assertEquals(1000, u.ms.intValue());
         assertEquals(44100, u.sample.intValue());
         assertEquals(4096, u.cb.intValue());
         assertEquals(480, u.ticks.intValue());
+        assertEquals(1, u.smpte.hour.byteValue());
+        assertEquals(960, u.midi.songptrpos.intValue());
     }
 
     @Test

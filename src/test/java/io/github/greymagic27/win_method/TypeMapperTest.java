@@ -1430,12 +1430,11 @@ class TypeMapperTest {
         assertEquals('A', ((WCHAR) result).charValue());
     }
 
-    @SuppressWarnings("UnnecessaryUnicodeEscape")
     @Test
     void testFromNative_WCHARUnicode() {
-        Object result = TypeMapper.fromNative('\u03A9', WCHAR.class);
+        Object result = TypeMapper.fromNative('Ω', WCHAR.class);
         assertInstanceOf(WCHAR.class, result);
-        assertEquals('\u03A9', ((WCHAR) result).charValue());
+        assertEquals('Ω', ((WCHAR) result).charValue());
     }
 
 

@@ -14,6 +14,9 @@ import io.github.greymagic27.win_method.types.WinGdi;
 import io.github.greymagic27.win_method.types.WinUser;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -374,6 +377,73 @@ class StructureTest {
     }
 
     @Test
+    void testNullStructureArrayElement() {
+        ArrayStruct s = new ArrayStruct();
+        s.items[1] = null;
+        IllegalStateException write = assertThrows(IllegalStateException.class, s::write);
+        IllegalStateException read = assertThrows(IllegalStateException.class, s::read);
+        assertTrue(write.getMessage().contains("Element 1 of structure array field items cannot be null"));
+        assertTrue(read.getMessage().contains("Element 1 of structure array field items cannot be null"));
+    }
+
+    @Test
+    void testArrayElementLayoutGuards() throws NoSuchMethodException, NoSuchFieldException {
+        ArrayStruct s = new ArrayStruct();
+        Method method = Structure.class.getDeclaredMethod("getArrayElementLayout", Field.class);
+        method.setAccessible(true);
+        Field inaccessible = ArrayStruct.class.getDeclaredField("items");
+        InvocationTargetException access = assertThrows(InvocationTargetException.class, () -> method.invoke(s, inaccessible));
+        assertTrue(access.getCause().getMessage().contains("IllegalAccessException"));
+        s.items[0] = null;
+        InvocationTargetException element = assertThrows(InvocationTargetException.class, () -> method.invoke(s, s.fields.get("items")));
+        assertTrue(element.getCause().getMessage().contains("has an uninitialised element at index 0"));
+    }
+
+    @Test
+    void testInaccessibleArrayField() {
+        ArrayStruct s = new ArrayStruct();
+        s.fields.get("values").setAccessible(false);
+        RuntimeException e = assertThrows(RuntimeException.class, s::read);
+        assertTrue(e.getMessage().contains("IllegalAccessException"));
+    }
+
+    @Test
+    void testNullNestedStructure() {
+        Outer o = new Outer();
+        o.inner = null;
+        IllegalStateException write = assertThrows(IllegalStateException.class, o::write);
+        IllegalStateException read = assertThrows(IllegalStateException.class, o::read);
+        assertTrue(write.getMessage().contains("Nested structure field inner cannot be null"));
+        assertTrue(read.getMessage().contains("Nested structure field : inner cannot be null"));
+    }
+
+    @Test
+    void testInaccessibleNestedField() {
+        Outer o = new Outer();
+        o.fields.get("inner").setAccessible(false);
+        RuntimeException e = assertThrows(RuntimeException.class, o::read);
+        assertTrue(e.getMessage().contains("IllegalAccessException"));
+    }
+
+    @Test
+    void testInaccessiblePrimitiveField() {
+        Point p = new Point();
+        p.fields.get("x").setAccessible(false);
+        RuntimeException write = assertThrows(RuntimeException.class, p::write);
+        RuntimeException read = assertThrows(RuntimeException.class, p::read);
+        assertTrue(write.getMessage().contains("IllegalAccessException"));
+        assertTrue(read.getMessage().contains("IllegalAccessException"));
+    }
+
+    @Test
+    void testToStringInaccessibleField() {
+        NoWrite s = new NoWrite();
+        s.fields.get("x").setAccessible(false);
+        RuntimeException e = assertThrows(RuntimeException.class, s::toString);
+        assertTrue(e.getMessage().contains("IllegalAccessException"));
+    }
+
+    @Test
     void testStructureSizes() {
         assertEquals(152, new Commdlg.OPENFILENAMEW().size());
         assertEquals(8, new WinDef.POINT().size());
@@ -417,5 +487,24 @@ class StructureTest {
     private static class Point extends Structure {
         private int x;
         private int y;
+    }
+
+    @SuppressWarnings("unused")
+    @Structure.AutoFieldOrder
+    static class ArrayStruct extends Structure {
+        @Structure.ArrayLength(2)
+        private int[] values;
+        @Structure.ArrayLength(2)
+        private Inner[] items;
+    }
+
+    @SuppressWarnings("unused")
+    @Structure.AutoFieldOrder
+    static class NoWrite extends Structure {
+        private int x;
+
+        @Override
+        public void write() {
+        }
     }
 }

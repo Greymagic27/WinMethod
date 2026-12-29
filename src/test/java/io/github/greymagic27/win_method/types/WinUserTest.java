@@ -4,7 +4,10 @@ import io.github.greymagic27.win_method.BaseTsd.UINT_PTR;
 import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.WinDef.BOOL;
 import io.github.greymagic27.win_method.WinDef.BYTE;
+import io.github.greymagic27.win_method.WinDef.HBRUSH;
+import io.github.greymagic27.win_method.WinDef.HCURSOR;
 import io.github.greymagic27.win_method.WinDef.HDC;
+import io.github.greymagic27.win_method.WinDef.HINSTANCE;
 import io.github.greymagic27.win_method.WinDef.HWND;
 import io.github.greymagic27.win_method.WinDef.LPARAM;
 import io.github.greymagic27.win_method.WinDef.LRESULT;
@@ -451,9 +454,27 @@ class WinUserTest {
         wndClass.cbSize = new UINT(wndClass.size());
         wndClass.style = new UINT(CS_HREDRAW | CS_VREDRAW);
         wndClass.lpszClassName = new LPCWSTR("TestWindow");
+        wndClass.lpfnWndProc = (_, _, _, _) -> new LRESULT(0);
+        wndClass.cbClsExtra = 4;
+        wndClass.cbWndExtra = 8;
+        wndClass.hInstance = new HINSTANCE(MemorySegment.ofAddress(0x1000L));
+        wndClass.hIcon = new HCURSOR(MemorySegment.ofAddress(0x2000L));
+        wndClass.hCursor = new HCURSOR(MemorySegment.ofAddress(0x3000L));
+        wndClass.hbrBackground = new HBRUSH(MemorySegment.ofAddress(0x4000L));
+        wndClass.lpszMenuName = new LPCWSTR("TestMenu");
+        wndClass.hIconSm = new HCURSOR(MemorySegment.ofAddress(0x5000L));
         assertEquals(wndClass.size(), wndClass.cbSize.intValue());
         assertEquals(CS_HREDRAW | CS_VREDRAW, wndClass.style.intValue());
         assertEquals("TestWindow", wndClass.lpszClassName.getWideString(0));
+        assertNotNull(wndClass.lpfnWndProc);
+        assertEquals(4, wndClass.cbClsExtra);
+        assertEquals(8, wndClass.cbWndExtra);
+        assertEquals(0x1000L, wndClass.hInstance.segment.address());
+        assertEquals(0x2000L, wndClass.hIcon.segment.address());
+        assertEquals(0x3000L, wndClass.hCursor.segment.address());
+        assertEquals(0x4000L, wndClass.hbrBackground.segment.address());
+        assertEquals("TestMenu", wndClass.lpszMenuName.getWideString(0));
+        assertEquals(0x5000L, wndClass.hIconSm.segment.address());
     }
 
     @Test
@@ -462,9 +483,17 @@ class WinUserTest {
         msg.message = new UINT(WM_KEYDOWN);
         msg.wParam = new WPARAM(123);
         msg.lParam = new LPARAM(456);
+        msg.hwnd = new HWND(0x1234L);
+        msg.time = new DWORD(1000);
+        msg.pt.x = new LONG(10);
+        msg.pt.y = new LONG(20);
         assertEquals(WM_KEYDOWN, msg.message.intValue());
         assertEquals(123, msg.wParam.longValue());
         assertEquals(456, msg.lParam.longValue());
+        assertEquals(0x1234L, msg.hwnd.segment.address());
+        assertEquals(1000, msg.time.intValue());
+        assertEquals(10, msg.pt.x.intValue());
+        assertEquals(20, msg.pt.y.intValue());
     }
 
     @Test

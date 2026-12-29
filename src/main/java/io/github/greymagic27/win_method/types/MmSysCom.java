@@ -33,13 +33,12 @@ public interface MmSysCom {
     /// The MMTIME structure contains timing information for different types of multimedia data
     @Structure.AutoFieldOrder
     class MMTIME extends Structure {
-        /// Time format. It can be one of [the following formats](https://learn.microsoft.com/en-us/previous-versions//dd757347(v=vs.85))
+        /// Time format. It can be one of [the following formats](https://learn.microsoft.com/en-us/previous-versions//dd757347(v=vs.85)
         public UINT wType;
         /// Time value in the format specified by {@link #wType}
         public U u;
 
         /// Union containing the time value in one of several supported formats
-        @SuppressWarnings("unused")
         @AutoFieldOrder
         public static class U extends Union {
             /// Time in milliseconds
