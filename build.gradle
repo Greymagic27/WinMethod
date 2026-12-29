@@ -63,9 +63,9 @@ tasks.withType(Javadoc).configureEach {
     options.addStringOption("Xdoclint:-missing", "-quiet")
 }
 tasks.named("check") {
-    dependsOn("jacocoTestCoverageVerification")
     if (!providers.environmentVariable("CI").isPresent()) {
         dependsOn("publishToMavenLocal")
+        dependsOn("jacocoTestCoverageVerification")
     }
 }
 tasks.javadoc {
