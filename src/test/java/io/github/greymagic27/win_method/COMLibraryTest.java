@@ -1,5 +1,6 @@
 package io.github.greymagic27.win_method;
 
+import io.github.greymagic27.win_method.WinDef.ULONG;
 import io.github.greymagic27.win_method.WinNT.HRESULT;
 import io.github.greymagic27.win_method.platform.MfPlat;
 import java.lang.reflect.Proxy;
@@ -70,5 +71,16 @@ class COMLibraryTest {
         assertNotSame(object, second);
         assertEquals(2, object.AddRef().intValue());
         assertEquals(1, second.Release().intValue());
+    }
+
+    @Test
+    void testPointerWithParameters() {
+        interface PointerOverload extends COMLibrary {
+            @VTable(1)
+            ULONG pointer(int unused);
+        }
+        PointerOverload overload = COMLibrary.load(PointerOverload.class, instance);
+        assertEquals(2, overload.pointer(0).intValue());
+        assertEquals(1, object.Release().intValue());
     }
 }

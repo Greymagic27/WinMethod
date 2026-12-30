@@ -235,7 +235,6 @@ class PointerTest {
         Pointer second = new Pointer(segment);
         assertEquals(first, second);
         assertEquals(first.hashCode(), second.hashCode());
-
     }
 
     @Test
@@ -243,5 +242,13 @@ class PointerTest {
         Pointer first = new Pointer(arena.allocate(8));
         Pointer second = new Pointer(arena.allocate(8));
         assertNotEquals(first, second);
+    }
+
+    @SuppressWarnings("MisorderedAssertEqualsArguments")
+    @Test
+    void testNotEqualsWithNonPointer() {
+        Pointer pointer = new Pointer(arena.allocate(8));
+        Object other = "not a pointer";
+        assertNotEquals(pointer, other);
     }
 }

@@ -62,4 +62,15 @@ class NativeCOMLibraryTest {
         Method method = MockFunction.class.getMethod("NonExistent");
         assertThrows(IllegalStateException.class, () -> lib.handleFor(method));
     }
+
+    @Test
+    void testVoidReturnType() throws NoSuchMethodException {
+        @SuppressWarnings("unused")
+        interface MockFunction extends COMLibrary {
+            @VTable(1)
+            void NonExistent();
+        }
+        Method method = MockFunction.class.getMethod("NonExistent");
+        assertEquals(void.class, lib.handleFor(method).type().returnType());
+    }
 }

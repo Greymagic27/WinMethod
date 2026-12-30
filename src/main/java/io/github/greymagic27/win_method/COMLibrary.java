@@ -23,7 +23,7 @@ public interface COMLibrary {
             try (Arena callArena = Arena.ofConfined()) {
                 Object[] nativeArgs = new Object[paramTypes.length];
                 for (int i = 0; i < paramTypes.length; i++) {
-                    Object arg = args == null ? null : args[i];
+                    Object arg = args[i];
                     nativeArgs[i] = TypeMapper.toNative(arg, paramTypes[i], callArena);
                 }
                 Object result = target.invokeWithArguments(nativeArgs);

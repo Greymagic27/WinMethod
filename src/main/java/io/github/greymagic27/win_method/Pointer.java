@@ -22,7 +22,7 @@ public class Pointer {
     ///
     /// @return Returns {@code true} if the pointer address is zero, otherwise returns {@code false}
     public boolean isNull() {
-        return segment.equals(MemorySegment.NULL) || segment.address() == 0;
+        return segment.address() == 0;
     }
 
     /// Reads a null-terminated UTF-16LE string from native memory
@@ -145,7 +145,6 @@ public class Pointer {
     /// @return Returns {@code true} if both pointers have the same address
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
         if (!(o instanceof Pointer pointer)) return false;
         return this.segment.address() == pointer.segment.address();
     }

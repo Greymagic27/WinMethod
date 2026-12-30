@@ -3,9 +3,11 @@ package io.github.greymagic27.win_method;
 import io.github.greymagic27.win_method.WinNT.HANDLE;
 import io.github.greymagic27.win_method.platform.Kernel32;
 import java.lang.reflect.Proxy;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -110,5 +112,28 @@ class LibraryTest {
         Kernel32 second = Library.load(Kernel32.class);
         assertNotSame(first, second);
         assertEquals(first.GetCurrentProcessId(), second.GetCurrentProcessId());
+    }
+
+    @Test
+    void testGetLastErrorWithParameters() {
+        interface GetLastErrorOverload extends Library {
+            int GetLastError(int unused);
+        }
+        GetLastErrorOverload overload = Library.load(GetLastErrorOverload.class, "kernel32.dll");
+        assertDoesNotThrow(() -> overload.GetLastError(0));
+    }
+
+    @Test
+    void testGetLastErrorOnNewThread() throws InterruptedException {
+        AtomicInteger error = new AtomicInteger(-1);
+        Thread thread = new Thread(() -> error.set(kernel32WithLibrary.GetLastError()));
+        thread.start();
+        thread.join();
+        assertEquals(0, error.get());
+    }
+
+    @Test
+    void testLastErrorConstructor() {
+        assertDoesNotThrow(Library.LastError::new);
     }
 }
