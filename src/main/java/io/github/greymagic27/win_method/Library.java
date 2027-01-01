@@ -2,6 +2,7 @@ package io.github.greymagic27.win_method;
 
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
 import java.lang.invoke.MethodHandle;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
@@ -22,14 +23,12 @@ public interface Library {
             MethodHandle target = nativeLibrary.handleFor(method);
             Class<?>[] paramTypes = method.getParameterTypes();
             try (Arena callArena = Arena.ofConfined()) {
-                Object[] nativeArgs = new Object[paramTypes.length];
-                for (int i = 0; i < paramTypes.length; i++) {
-                    Object arg = args[i];
-                    nativeArgs[i] = TypeMapper.toNative(arg, paramTypes[i], callArena);
-                }
+                MemorySegment state = callArena.allocate(NativeLibrary.captureLayout);
+                Object[] nativeArgs = new Object[paramTypes.length + 1];
+                nativeArgs[0] = state;
+                for (int i = 0; i < paramTypes.length; i++) nativeArgs[i + 1] = TypeMapper.toNative(args[i], paramTypes[i], callArena);
                 Object result = target.invokeWithArguments(nativeArgs);
-                int error = nativeLibrary.getLastError();
-                LastError.set(error);
+                LastError.set(nativeLibrary.lastError(state));
                 if (args != null) {
                     for (Object arg : args) {
                         if (arg instanceof Structure structArg) {

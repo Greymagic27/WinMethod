@@ -5,9 +5,10 @@ import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
 import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.MemorySegment;
+import java.lang.foreign.StructLayout;
 import java.lang.foreign.SymbolLookup;
-import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
+import java.lang.invoke.VarHandle;
 import java.lang.reflect.Method;
 import java.util.Locale;
 import java.util.Map;
@@ -16,15 +17,10 @@ import org.jspecify.annotations.NonNull;
 
 public final class NativeLibrary {
 
+    static final StructLayout captureLayout = Linker.Option.captureStateLayout();
+    private static final VarHandle lastErrorHandle = captureLayout.varHandle(MemoryLayout.PathElement.groupElement("GetLastError"));
     private static final Linker linker = Linker.nativeLinker();
-    private static final MethodHandle getLastErrorHandle;
     private static final Arena libraryArena = Arena.ofShared();
-
-    static {
-        SymbolLookup kernel32 = SymbolLookup.libraryLookup("kernel32.dll", libraryArena);
-        MemorySegment address = kernel32.find("GetLastError").orElseThrow(() -> new UnsatisfiedLinkError("GetLastError not found"));
-        getLastErrorHandle = linker.downcallHandle(address, FunctionDescriptor.of(ValueLayout.JAVA_INT));
-    }
 
     private final SymbolLookup lookup;
     private final Map<Method, MethodHandle> handleCache = new ConcurrentHashMap<>();
@@ -45,7 +41,7 @@ public final class NativeLibrary {
         for (int i = 0; i < paramTypes.length; i++) argLayouts[i] = TypeMapper.layoutMappings(paramTypes[i]);
         MemoryLayout returnLayout = TypeMapper.layoutMappings(method.getReturnType());
         FunctionDescriptor descriptor = returnLayout == null ? FunctionDescriptor.ofVoid(argLayouts) : FunctionDescriptor.of(returnLayout, argLayouts);
-        return linker.downcallHandle(address, descriptor);
+        return linker.downcallHandle(address, descriptor, Linker.Option.captureCallState("GetLastError"));
     }
 
     private @NonNull String mapLibraryName(@NonNull String libraryName) {
@@ -53,11 +49,7 @@ public final class NativeLibrary {
         return lower.endsWith(".dll") ? lower : lower + ".dll";
     }
 
-    int getLastError() {
-        try {
-            return (int) getLastErrorHandle.invokeExact();
-        } catch (Throwable e) {
-            throw new RuntimeException(e);
-        }
+    int lastError(MemorySegment state) {
+        return (int) lastErrorHandle.get(state, 0L);
     }
 }

@@ -136,4 +136,18 @@ class LibraryTest {
     void testLastErrorConstructor() {
         assertDoesNotThrow(Library.LastError::new);
     }
+
+    @Test
+    void testLastErrorIsCaptured() {
+        interface LastErrorFunctions extends Library {
+            void SetLastError(int dwErrCode);
+
+            int GetLastError();
+        }
+        LastErrorFunctions functions = Library.load(LastErrorFunctions.class, "kernel32");
+        functions.SetLastError(1234);
+        assertEquals(1234, functions.GetLastError());
+        functions.SetLastError(0);
+        assertEquals(0, functions.GetLastError());
+    }
 }

@@ -1,5 +1,7 @@
 package io.github.greymagic27.win_method;
 
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
 import java.lang.invoke.MethodHandle;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -55,6 +57,24 @@ class NativeLibraryTest {
         assertEquals("test.dll", mapper.invoke(lib, "tEsT.dLl"));
         assertEquals("gdi32.dll", mapper.invoke(lib, "GDI32"));
         assertEquals("gdi32.dll", mapper.invoke(lib, "GDI32.dll"));
+    }
+
+    @Test
+    void testHandleTakesCaptureState() throws NoSuchMethodException {
+        Method method = MockFunctions.class.getMethod("SetLastError", int.class);
+        MethodHandle handle = lib.handleFor(method);
+        assertEquals(MemorySegment.class, handle.type().parameterType(0));
+        assertEquals(2, handle.type().parameterCount());
+    }
+
+    @Test
+    void testLastError() throws Throwable {
+        Method method = MockFunctions.class.getMethod("SetLastError", int.class);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment state = arena.allocate(NativeLibrary.captureLayout);
+            lib.handleFor(method).invokeWithArguments(state, 1234);
+            assertEquals(1234, lib.lastError(state));
+        }
     }
 
     interface MockFunctions {
