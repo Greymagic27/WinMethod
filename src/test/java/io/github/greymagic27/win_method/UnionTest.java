@@ -53,12 +53,14 @@ class UnionTest {
 
     @Test
     void testSetTypeByClass_NoMatchThrows() {
-        assertThrows(IllegalArgumentException.class, () -> u.setType(String.class));
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> u.setType(String.class));
+        assertTrue(exception.getMessage().startsWith("No field of type"));
     }
 
     @Test
     void testSetTypeByName_NoMatchThrows() {
-        assertThrows(IllegalArgumentException.class, () -> u.setType("nonexistent"));
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> u.setType("nonexistent"));
+        assertTrue(exception.getMessage().startsWith("No field named"));
     }
 
     @Test

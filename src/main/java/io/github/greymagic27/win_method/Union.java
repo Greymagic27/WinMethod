@@ -22,12 +22,12 @@ public abstract class Union extends Structure {
                 return;
             }
         }
-        throw new IllegalArgumentException("No field of type: " + type + " in " + this);
+        throw new IllegalArgumentException("No field of type: " + type + " in " + getClass().getName());
     }
 
     public void setType(String fieldName) {
         Field f = fields.get(fieldName);
-        if (f == null) throw new IllegalArgumentException("No field named: " + fieldName + " in " + this);
+        if (f == null) throw new IllegalArgumentException("No field named: " + fieldName + " in " + getClass().getName());
         activeField = f;
     }
 
