@@ -45,7 +45,7 @@ jobs:
         with:
           gradle-version: current
       - name: Set up virtual audio device
-        uses: LABSN/sound-ci-helpers@v1.0.5
+        uses: LABSN/sound-ci-helpers@v1.0.6
       - name: Build with Gradle
         run: gradle build
       - name: Perform CodeQL Analysis
