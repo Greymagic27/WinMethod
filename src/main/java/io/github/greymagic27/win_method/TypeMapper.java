@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
 public final class TypeMapper {
 
     private TypeMapper() {
-        
+
     }
 
     static @Nullable MemoryLayout layoutMappings(Class<?> javaType) {
@@ -50,7 +50,7 @@ public final class TypeMapper {
 
     static boolean isReadable(Class<?> type) {
         if (Callback.class.isAssignableFrom(type)) return false;
-        if (type == String.class) return false;
+        if (String.class.isAssignableFrom(type)) return false;
         return !Structure.class.isAssignableFrom(type);
     }
 
@@ -225,9 +225,6 @@ public final class TypeMapper {
         if (layout.equals(ValueLayout.JAVA_CHAR)) {
             return '\0';
         }
-        if (layout.equals(ValueLayout.ADDRESS)) {
-            return MemorySegment.NULL;
-        }
-        throw new IllegalArgumentException("Unsupported default layout: " + layout);
+        return MemorySegment.NULL;
     }
 }

@@ -23,6 +23,9 @@ public interface GuidDef {
 
         }
 
+        /// Builds a GUID as a string
+        ///
+        /// @param guid The GUID to build
         public GUID(@NonNull String guid) {
             String[] parts = guid.replace("{", "").replace("}", "").split("-", -1);
             if (parts.length != 5 || parts[0].length() != 8 || parts[1].length() != 4 || parts[2].length() != 4 || parts[3].length() != 4 || parts[4].length() != 12) throw new IllegalArgumentException("Invalid GUID: " + guid);
@@ -34,6 +37,7 @@ public interface GuidDef {
             write();
         }
 
+        /// Returns a GUID as a strig
         @Override
         public String toString() {
             return String.format("%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X", Data1, Short.toUnsignedInt(Data2), Short.toUnsignedInt(Data3), Byte.toUnsignedInt(Data4[0]), Byte.toUnsignedInt(Data4[1]), Byte.toUnsignedInt(Data4[2]), Byte.toUnsignedInt(Data4[3]), Byte.toUnsignedInt(Data4[4]), Byte.toUnsignedInt(Data4[5]), Byte.toUnsignedInt(Data4[6]), Byte.toUnsignedInt(Data4[7]));

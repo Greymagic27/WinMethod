@@ -15,7 +15,6 @@ class ProcessThreadsApiTest {
     @Test
     void testStartupInfo() {
         ProcessThreadsApi.STARTUPINFOW startupInfo = new ProcessThreadsApi.STARTUPINFOW();
-
         startupInfo.cb = new DWORD(123);
         startupInfo.lpReserved = new LPWSTR(MemorySegment.NULL);
         startupInfo.lpDesktop = new LPWSTR(MemorySegment.ofAddress(0x2000));

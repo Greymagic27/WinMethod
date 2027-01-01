@@ -1670,6 +1670,77 @@ class TypeMapperTest {
     }
 
     @Test
+    void testFromNative_BoxedVoid() {
+        assertNull(TypeMapper.fromNative(null, Void.class));
+    }
+
+    @Test
+    void testFromNative_StringNull() {
+        assertNull(TypeMapper.fromNative(null, String.class));
+        assertNull(TypeMapper.fromNative(MemorySegment.NULL, String.class));
+    }
+
+    @Test
+    void testFromNative_StructureMissingConstructor() {
+        class BadStructure extends Structure {
+
+        }
+        RuntimeException e = assertThrows(RuntimeException.class, () -> TypeMapper.fromNative(MemorySegment.NULL, BadStructure.class));
+        assertEquals(BadStructure.class + " needs a (MemorySegment) constructor", e.getMessage());
+    }
+
+    @Test
+    void testFromNative_WORDMissingConstructor() {
+        class BadWord extends WORD {
+            BadWord() {
+                super(0);
+            }
+        }
+        RuntimeException e = assertThrows(RuntimeException.class, () -> TypeMapper.fromNative((short) 0, BadWord.class));
+        assertEquals("WORD subclass " + BadWord.class + " needs a (short) constructor", e.getMessage());
+    }
+
+    @Test
+    void testFromNative_DWORDMissingConstructor() {
+        class BadDword extends DWORD {
+            BadDword() {
+                super(0);
+            }
+        }
+        RuntimeException e = assertThrows(RuntimeException.class, () -> TypeMapper.fromNative(0, BadDword.class));
+        assertEquals("DWORD subclass " + BadDword.class + " needs an (int) constructor", e.getMessage());
+    }
+
+    @Test
+    void testFromNative_LONGPTRMissingConstructor() {
+        class BadLongPtr extends LONG_PTR {
+            BadLongPtr() {
+                super(0);
+            }
+        }
+        RuntimeException e = assertThrows(RuntimeException.class, () -> TypeMapper.fromNative(0L, BadLongPtr.class));
+        assertEquals(BadLongPtr.class + " needs a (long) constructor", e.getMessage());
+    }
+
+    @Test
+    void testFromNative_BYTEMissingConstructor() {
+        class BadByte extends BYTE {
+            BadByte() {
+                super((byte) 0);
+            }
+        }
+        RuntimeException e = assertThrows(RuntimeException.class, () -> TypeMapper.fromNative((byte) 0, BadByte.class));
+        assertEquals(BadByte.class + " needs a (byte) constructor", e.getMessage());
+    }
+
+    @Test
+    void testDefaultNativeValue() {
+        assertNull(TypeMapper.defaultNativeValue(void.class));
+        assertEquals(0.0f, TypeMapper.defaultNativeValue(float.class));
+        assertEquals(0.0d, TypeMapper.defaultNativeValue(double.class));
+    }
+
+    @Test
     void testPrimitiveReturns() {
         Object floatResult = TypeMapper.fromNative(9999f, float.class);
         assertInstanceOf(Float.class, floatResult);
@@ -1688,6 +1759,13 @@ class TypeMapperTest {
         assertNotNull(result);
         result.read();
         assertEquals(new LONG(42).intValue(), result.x.intValue());
+    }
+
+    @Test
+    void testIsReadable() {
+        assertFalse(TypeMapper.isReadable(Callback.class));
+        assertFalse(TypeMapper.isReadable(String.class));
+        assertFalse(TypeMapper.isReadable(Structure.class));
     }
 
     static class CustomPointer extends Pointer {

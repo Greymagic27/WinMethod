@@ -5,6 +5,7 @@ import io.github.greymagic27.win_method.IntSafe.DWORD;
 import io.github.greymagic27.win_method.WinDef.LPDWORD;
 import io.github.greymagic27.win_method.WinNT.HRESULT;
 
+/// Implemented by the Microsoft Media Foundation sink writer object
 public interface IMFSinkWriter extends COMLibrary {
 
     /// Delivers a sample to the sink writer
