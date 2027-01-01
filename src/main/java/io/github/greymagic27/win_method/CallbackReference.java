@@ -23,11 +23,15 @@ public final class CallbackReference {
     private static final IdentityHashMap<Callback, MemorySegment> LIVE = new IdentityHashMap<>();
     private static final Map<Class<?>, FunctionDescriptor> DESCRIPTORS = new ConcurrentHashMap<>();
     private static final Arena CALLBACK_ARENA = Arena.ofShared();
-    private static final MethodHandle DISPATCH;
+    private static final MethodHandle DISPATCH = findDispatch("dispatch");
 
-    static {
+    private CallbackReference() {
+
+    }
+
+    static MethodHandle findDispatch(String methodName) {
         try {
-            DISPATCH = MethodHandles.lookup().findStatic(CallbackReference.class, "dispatch", MethodType.methodType(Object.class, Callback.class, Method.class, Object[].class));
+            return MethodHandles.lookup().findStatic(CallbackReference.class, methodName, MethodType.methodType(Object.class, Callback.class, Method.class, Object[].class));
         } catch (ReflectiveOperationException e) {
             throw new ExceptionInInitializerError(e);
         }
@@ -60,6 +64,7 @@ public final class CallbackReference {
         return Linker.nativeLinker().upcallStub(adapted, descriptor, CALLBACK_ARENA);
     }
 
+    @SuppressWarnings("unused")
     @Keep
     private static @Nullable Object dispatch(Callback cb, @NonNull Method sam, Object @NonNull [] rawArgs) {
         try {

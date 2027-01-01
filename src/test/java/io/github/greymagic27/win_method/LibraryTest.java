@@ -133,11 +133,6 @@ class LibraryTest {
     }
 
     @Test
-    void testLastErrorConstructor() {
-        assertDoesNotThrow(Library.LastError::new);
-    }
-
-    @Test
     void testLastErrorIsCaptured() {
         interface LastErrorFunctions extends Library {
             void SetLastError(int dwErrCode);

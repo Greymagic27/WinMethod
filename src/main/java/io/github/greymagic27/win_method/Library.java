@@ -43,6 +43,11 @@ public interface Library {
     }
 
     class LastError {
+
+        private LastError() {
+
+        }
+
         private static final ThreadLocal<Integer> LAST_ERROR = ThreadLocal.withInitial(() -> 0);
 
         private static void set(int error) {
