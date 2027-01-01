@@ -25,6 +25,10 @@ import org.jspecify.annotations.Nullable;
 
 public final class TypeMapper {
 
+    private TypeMapper() {
+        
+    }
+
     static @Nullable MemoryLayout layoutMappings(Class<?> javaType) {
         if (javaType == int.class || javaType == Integer.class) return ValueLayout.JAVA_INT;
         if (javaType == boolean.class || javaType == Boolean.class || javaType == BOOL.class) return ValueLayout.JAVA_INT;
