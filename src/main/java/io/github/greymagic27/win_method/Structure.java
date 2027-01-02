@@ -30,11 +30,6 @@ public abstract class Structure {
     private final MemoryLayout layout;
     private MemorySegment segment;
 
-    @SuppressWarnings("MustBeClosedChecker")
-    protected Structure() {
-        this(Arena.ofShared());
-    }
-
     public Structure(@NonNull Arena arena) {
         this.arena = arena;
         initFields();
@@ -44,16 +39,87 @@ public abstract class Structure {
         read();
     }
 
+    @SuppressWarnings("MustBeClosedChecker")
+    protected Structure() {
+        this(Arena.ofShared());
+    }
+
+    public Pointer pointer() {
+        write();
+        return new Pointer(segment);
+    }
+
+    public int size() {
+        return Math.toIntExact(layout.byteSize());
+    }
+
+    public void write() {
+        for (Field f : fields.values()) writeField(f);
+    }
+
+    public void read() {
+        for (Field f : fields.values()) readField(f);
+    }
+
+    public void useMemory(MemorySegment segment) {
+        this.segment = segment;
+    }
+
+    protected void writeField(@NonNull Field f) {
+        Object javaValue = fieldValue(f);
+        if (f.getType().isArray()) {
+            if (javaValue == null) throw new IllegalStateException("Array field " + f.getName() + " cannot be null");
+            writeArray(f, javaValue);
+            return;
+        }
+        if (Structure.class.isAssignableFrom(f.getType())) {
+            if (javaValue == null) throw new IllegalStateException("Nested structure field " + f.getName() + " cannot be null");
+            writeNestedStructure(f, javaValue);
+            return;
+        }
+        Object nativeValue = TypeMapper.toNative(javaValue, f.getType(), arena);
+        handles.get(f.getName()).set(segment, 0, nativeValue);
+    }
+
+    protected void readField(@NonNull Field f) {
+        if (f.getType().isArray()) {
+            readArray(f);
+            return;
+        }
+        if (Structure.class.isAssignableFrom(f.getType())) {
+            Object nestedValue = fieldValue(f);
+            if (nestedValue == null) throw new IllegalStateException("Nested structure field : " + f.getName() + " cannot be null");
+            readNestedStructure(f, nestedValue);
+            return;
+        }
+        if (!TypeMapper.isReadable(f.getType())) return;
+        Object raw = handles.get(f.getName()).get(segment, 0);
+        setFieldValue(f, TypeMapper.fromNative(raw, f.getType()));
+    }
+
+    @Override
+    public String toString() {
+        write();
+        StringBuilder sb = new StringBuilder(getClass().getSimpleName()).append("{");
+        boolean first = true;
+        for (Map.Entry<String, Field> name : fields.entrySet()) {
+            if (!first) sb.append(", ");
+            sb.append(name.getKey()).append("=").append(fieldValue(name.getValue()));
+            first = false;
+        }
+        return sb.append("}").toString();
+    }
+
+    protected boolean isUnion() {
+        return false;
+    }
+
     private void initFields() {
         for (Field field : getAllInstanceFields()) {
             field.setAccessible(true);
-            try {
-                if (field.get(this) == null) {
-                    Object value = createDefaultValue(field);
-                    if (value != null) field.set(this, value);
-                }
-            } catch (IllegalAccessException e) {
-                throw new RuntimeException(e);
+            if (fieldValue(field) == null) {
+                Object value = createDefaultValue(field);
+                if (value != null) setFieldValue(field, value);
             }
         }
     }
@@ -105,23 +171,13 @@ public abstract class Structure {
             f.setAccessible(true);
             MemoryLayout ml;
             if (f.getType().isArray()) {
-                Object array;
-                try {
-                    array = f.get(this);
-                } catch (IllegalAccessException e) {
-                    throw new RuntimeException(e);
-                }
+                Object array = fieldValue(f);
                 if (array == null) throw new IllegalStateException("Array field " + f.getName() + " must be initialised");
                 int length = Array.getLength(array);
                 MemoryLayout elementLayout = getArrayElementLayout(f);
                 ml = MemoryLayout.sequenceLayout(length, elementLayout);
             } else if (Structure.class.isAssignableFrom(f.getType())) {
-                Object nested;
-                try {
-                    nested = f.get(this);
-                } catch (IllegalAccessException e) {
-                    throw new RuntimeException(e);
-                }
+                Object nested = fieldValue(f);
                 if (nested == null) throw new IllegalStateException("Nested structure field '" + f.getName() + "' must be initialised");
                 ml = ((Structure) nested).layout;
             } else {
@@ -237,12 +293,7 @@ public abstract class Structure {
     }
 
     private void readArray(@NonNull Field field) {
-        Object value;
-        try {
-            value = field.get(this);
-        } catch (IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
+        Object value = fieldValue(field);
         if (value == null) throw new IllegalStateException("Array field " + field.getName() + " cannot be null");
         Class<?> componentType = field.getType().getComponentType();
         if (Structure.class.isAssignableFrom(componentType)) {
@@ -274,12 +325,7 @@ public abstract class Structure {
     private @NonNull MemoryLayout getArrayElementLayout(@NonNull Field field) {
         Class<?> componentType = field.getType().getComponentType();
         if (Structure.class.isAssignableFrom(componentType)) {
-            Object array;
-            try {
-                array = field.get(this);
-            } catch (IllegalAccessException e) {
-                throw new RuntimeException(e);
-            }
+            Object array = fieldValue(field);
             if (array == null || Array.getLength(array) == 0) throw new IllegalStateException("Structure array field " + field.getName() + " must be initialised with at least one element");
             Structure element = (Structure) Array.get(array, 0);
             if (element == null) throw new IllegalStateException("Structure array field " + field.getName() + " has an uninitialised element at index 0");
@@ -343,6 +389,22 @@ public abstract class Structure {
         return null;
     }
 
+    private Object fieldValue(@NonNull Field f) {
+        try {
+            return f.get(this);
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void setFieldValue(@NonNull Field f, Object value) {
+        try {
+            f.set(this, value);
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     private long packLimit() {
         Pack pack = getClass().getAnnotation(Pack.class);
         return pack == null ? Long.MAX_VALUE : pack.value();
@@ -350,94 +412,6 @@ public abstract class Structure {
 
     private MemoryLayout applyPack(@NonNull MemoryLayout ml) {
         return ml.withByteAlignment(Math.min(ml.byteAlignment(), packLimit()));
-    }
-
-    public Pointer pointer() {
-        write();
-        return new Pointer(segment);
-    }
-
-    public int size() {
-        return Math.toIntExact(layout.byteSize());
-    }
-
-    public void write() {
-        for (Field f : fields.values()) writeField(f);
-    }
-
-    protected void writeField(@NonNull Field f) {
-        Object javaValue;
-        try {
-            javaValue = f.get(this);
-        } catch (IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
-        if (f.getType().isArray()) {
-            if (javaValue == null) throw new IllegalStateException("Array field " + f.getName() + " cannot be null");
-            writeArray(f, javaValue);
-            return;
-        }
-        if (Structure.class.isAssignableFrom(f.getType())) {
-            if (javaValue == null) throw new IllegalStateException("Nested structure field " + f.getName() + " cannot be null");
-            writeNestedStructure(f, javaValue);
-            return;
-        }
-        Object nativeValue = TypeMapper.toNative(javaValue, f.getType(), arena);
-        handles.get(f.getName()).set(segment, 0, nativeValue);
-    }
-
-    public void read() {
-        for (Field f : fields.values()) readField(f);
-    }
-
-    protected void readField(@NonNull Field f) {
-        if (f.getType().isArray()) {
-            readArray(f);
-            return;
-        }
-        if (Structure.class.isAssignableFrom(f.getType())) {
-            Object nestedValue;
-            try {
-                nestedValue = f.get(this);
-            } catch (IllegalAccessException e) {
-                throw new RuntimeException(e);
-            }
-            if (nestedValue == null) throw new IllegalStateException("Nested structure field : " + f.getName() + " cannot be null");
-            readNestedStructure(f, nestedValue);
-            return;
-        }
-        if (!TypeMapper.isReadable(f.getType())) return;
-        Object raw = handles.get(f.getName()).get(segment, 0);
-        try {
-            f.set(this, TypeMapper.fromNative(raw, f.getType()));
-        } catch (IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Override
-    public String toString() {
-        write();
-        StringBuilder sb = new StringBuilder(getClass().getSimpleName()).append("{");
-        boolean first = true;
-        for (Map.Entry<String, Field> name : fields.entrySet()) {
-            if (!first) sb.append(", ");
-            try {
-                sb.append(name.getKey()).append("=").append(name.getValue().get(this));
-            } catch (IllegalAccessException e) {
-                throw new RuntimeException(e);
-            }
-            first = false;
-        }
-        return sb.append("}").toString();
-    }
-
-    public void useMemory(MemorySegment segment) {
-        this.segment = segment;
-    }
-
-    protected boolean isUnion() {
-        return false;
     }
 
     /// Structure field order is manually set using field names

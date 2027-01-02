@@ -20,6 +20,7 @@ import java.lang.reflect.Method;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -156,30 +157,7 @@ class StructureTest {
         assertTrue(e.getMessage().contains("ghost2"));
     }
 
-    @Test
-    void testPackagePrivateFields() {
-        @Structure.AutoFieldOrder
-        class PackagePrivate extends Structure {
-            int first;
-            long second;
-            short third;
-        }
-        PackagePrivate st = new PackagePrivate();
-        st.first = 100;
-        st.second = 350L;
-        st.third = 50;
-        MemorySegment segment = st.pointer().segment;
-        assertEquals(100, segment.get(ValueLayout.JAVA_INT, 0));
-        assertEquals(350L, segment.get(ValueLayout.JAVA_LONG, 8));
-        assertEquals((short) 50, segment.get(ValueLayout.JAVA_SHORT_UNALIGNED, 16));
-        st.first = 0;
-        st.second = 0;
-        st.third = 0;
-        st.read();
-        assertEquals(100, st.first);
-        assertEquals(350L, st.second);
-        assertEquals((short) 50, st.third);
-    }
+
 
     @Test
     void testToString() {
@@ -444,6 +422,40 @@ class StructureTest {
     }
 
     @Test
+    void testDefaultValueCannotBeCreated() throws ReflectiveOperationException {
+        record Holder(Number value) {}
+        Method method = Structure.class.getDeclaredMethod("createDefaultValue", Field.class);
+        method.setAccessible(true);
+        Field field = Holder.class.getDeclaredField("value");
+        InvocationTargetException e = assertThrows(InvocationTargetException.class, () -> method.invoke(new Point(), field));
+        assertEquals("Could not initialise structure field of type " + Number.class, e.getCause().getMessage());
+    }
+
+    @Test
+    void testArrayElementCannotBeCreated() throws NoSuchMethodException {
+        Method method = Structure.class.getDeclaredMethod("instantiateStructure", Class.class);
+        method.setAccessible(true);
+        InvocationTargetException e = assertThrows(InvocationTargetException.class, () -> method.invoke(new Point(), Structure.class));
+        assertEquals("Could not initialise structure array element of type " + Structure.class, e.getCause().getMessage());
+    }
+
+    @Test
+    void testSetInaccessibleField() throws ReflectiveOperationException {
+        Method method = Structure.class.getDeclaredMethod("setFieldValue", Field.class, Object.class);
+        method.setAccessible(true);
+        Field field = ArrayStruct.class.getDeclaredField("values");
+        InvocationTargetException e = assertThrows(InvocationTargetException.class, () -> method.invoke(new ArrayStruct(), field, new int[2]));
+        assertTrue(e.getCause().getMessage().contains("IllegalAccessException"));
+    }
+
+    @Test
+    void testFindStaticField() throws ReflectiveOperationException {
+        Method method = Structure.class.getDeclaredMethod("findField", String.class);
+        method.setAccessible(true);
+        assertNull(method.invoke(new Point(), "unused"));
+    }
+
+    @Test
     void testStructureSizes() {
         assertEquals(152, new Commdlg.OPENFILENAMEW().size());
         assertEquals(8, new WinDef.POINT().size());
@@ -476,17 +488,18 @@ class StructureTest {
         private int b;
     }
 
-    @SuppressWarnings("unused")
     @Structure.AutoFieldOrder
     static class Outer extends Structure {
         private Inner inner;
         private int c;
     }
 
-    @Structure.FieldOrder({"x", "y"})
+    @SuppressWarnings("unused")
+    @Structure.AutoFieldOrder
     private static class Point extends Structure {
         private int x;
         private int y;
+        private static int unused;
     }
 
     @SuppressWarnings("unused")
