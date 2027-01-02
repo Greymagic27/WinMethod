@@ -178,6 +178,8 @@ class WindowTest {
         } finally {
             Kernel32.INSTANCE.SetDllDirectoryW(null);
         }
+        Window.createWindow(WinUser.Wndproc.defaultWndProc(), "Retry", 800, 600, true);
+        assertFalse(Kernel32.INSTANCE.GetModuleHandleW(new LPCWSTR("msftedit.dll")).isNull());
     }
 
     @Test
