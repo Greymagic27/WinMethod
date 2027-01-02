@@ -86,6 +86,7 @@ tasks.javadoc {
     include("io/github/greymagic27/win_method/IntSafe/**")
     include("io/github/greymagic27/win_method/Pointer.java")
     include("io/github/greymagic27/win_method/Memory.java")
+    include("io/github/greymagic27/win_method/Win32Exception.java")
 }
 mavenPublishing {
     coordinates(group, "WinMethod", version)
