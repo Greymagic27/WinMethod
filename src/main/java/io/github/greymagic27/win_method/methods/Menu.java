@@ -11,6 +11,10 @@ import org.jspecify.annotations.NonNull;
 /// Helpers to create menus using {@link User32#AppendMenuW(HMENU, UINT, UINT_PTR, LPCWSTR)}
 public class Menu {
 
+    private Menu() {
+
+    }
+
     /// Appends a new item to the end of the specified menu bar, drop-down menu, submenu or shortcut menu
     ///
     /// @param menu    The menu bar, drop-down menu, submenu or shortcut menu to be changed

@@ -14,6 +14,10 @@ import java.lang.foreign.MemorySegment;
 /// Helpers to create windows using {@link User32#CreateWindowExW(DWORD, LPCWSTR, LPCWSTR, DWORD, int, int, int, int, HWND, HMENU, HINSTANCE, LPVOID)}
 public class CreateWindow {
 
+    private CreateWindow() {
+        
+    }
+
     /// Creates a list box child window with the specified name, identifier, position, and dimensions.
     ///
     /// @param windowName The window name

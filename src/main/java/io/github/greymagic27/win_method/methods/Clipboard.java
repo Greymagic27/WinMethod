@@ -16,6 +16,10 @@ import org.jspecify.annotations.NonNull;
 
 public class Clipboard {
 
+    private Clipboard() {
+
+    }
+
     public static void setData(HWND owner, UINT format, byte @NonNull [] data) {
         int size = data.length + (data.length & 1);
         HGLOBAL memory = Kernel32.INSTANCE.GlobalAlloc(new UINT(WinBase.GMEM_MOVEABLE), new SIZE_T(size));

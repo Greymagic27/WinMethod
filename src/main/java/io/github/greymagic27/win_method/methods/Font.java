@@ -9,6 +9,10 @@ import org.jspecify.annotations.NonNull;
 
 public class Font {
 
+    private Font() {
+
+    }
+
     /// Creates a font with the specified font name and size
     ///
     /// @param name The font name

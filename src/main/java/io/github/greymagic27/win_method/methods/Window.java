@@ -18,6 +18,10 @@ public class Window {
     private static int currentWidth;
     private static int currentHeight;
 
+    private Window() {
+
+    }
+
     /// Creates a basic window
     ///
     /// @param wndproc         Custom wndproc. If you do not want to use a custom wndproc, use {@link WinUser.Wndproc#defaultWndProc()}

@@ -9,6 +9,10 @@ import io.github.greymagic27.win_method.types.WinUser;
 /// Helpers for painting windows using {@link io.github.greymagic27.win_method.platform.User32#BeginPaint(HWND, WinUser.PAINTSTRUCT)}
 public class Paint {
 
+    private Paint() {
+
+    }
+
     /// Paints the specified window using the provided callback
     ///
     /// Automatically calls BeginPaint, retrieves the client dimensions, and calls EndPaint.
