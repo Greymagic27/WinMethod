@@ -57,6 +57,15 @@ class CreateWindowTest {
     }
 
     @Test
+    void testCreateStaticWindow() {
+        HWND staticWindow = CreateWindow.createStaticWindow("Test Static Window", Window.getCurrentWindow(), 0, 0, 0, 800, 600);
+        assertNotNull(staticWindow);
+        assertNotEquals(0, staticWindow.segment.address());
+        assertEquals(Window.getCurrentWindow().segment.address(), User32.INSTANCE.GetParent(staticWindow).segment.address());
+        User32.INSTANCE.DestroyWindow(staticWindow);
+    }
+
+    @Test
     void testCreateButtonWindow() {
         HWND button = assertDoesNotThrow(() -> CreateWindow.createButtonWindow("Test Button", Window.getCurrentWindow(), 0, 0, 0, 800, 600));
         assertNotNull(button);
