@@ -1,6 +1,7 @@
 package io.github.greymagic27.win_method.methods;
 
 import io.github.greymagic27.win_method.IntSafe.DWORD;
+import io.github.greymagic27.win_method.Win32Exception;
 import io.github.greymagic27.win_method.WinDef.HINSTANCE;
 import io.github.greymagic27.win_method.WinDef.HMODULE;
 import io.github.greymagic27.win_method.WinDef.HWND;
@@ -34,7 +35,7 @@ public class Window {
         currentHeight = height;
         if (richEditEnabled && (richEdit == null || richEdit.isNull())) {
             richEdit = Kernel32.INSTANCE.LoadLibraryW(new LPCWSTR("msftedit.dll"));
-            if (richEdit.isNull()) throw new IllegalStateException("Failed to load msftedit.dll, GetLastError: " + Kernel32.INSTANCE.GetLastError());
+            if (richEdit.isNull()) throw new Win32Exception("Failed to load msftedit.dll");
         }
         className = new LPCWSTR("WindowClass_" + System.nanoTime());
         HINSTANCE hInstance = Kernel32.INSTANCE.GetModuleHandleW(null);

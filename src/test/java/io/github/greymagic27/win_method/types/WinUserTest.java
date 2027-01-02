@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import static io.github.greymagic27.win_method.types.WinUser.BM_SETIMAGE;
 import static io.github.greymagic27.win_method.types.WinUser.BS_BITMAP;
+import static io.github.greymagic27.win_method.types.WinUser.CF_PRIVATEFIRST;
 import static io.github.greymagic27.win_method.types.WinUser.CF_WAVE;
 import static io.github.greymagic27.win_method.types.WinUser.CS_HREDRAW;
 import static io.github.greymagic27.win_method.types.WinUser.CS_VREDRAW;
@@ -446,6 +447,7 @@ class WinUserTest {
         assertEquals(0x00F7, BM_SETIMAGE);
         assertEquals(0x0001, PM_REMOVE);
         assertEquals(12, CF_WAVE);
+        assertEquals(0x0200, CF_PRIVATEFIRST);
     }
 
     @Test

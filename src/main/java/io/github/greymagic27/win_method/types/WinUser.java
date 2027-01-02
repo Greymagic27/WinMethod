@@ -402,6 +402,8 @@ public interface WinUser {
 
     /// Represents audio data in one of the standard wave formats, such as 11 kHz or 22 kHz PCM
     int CF_WAVE = 12;
+    /// Start of a range of integer values for private clipboard formats. The range ends with {@code CF_PRIVATELAST}. Handles associated with private clipboard formats are not freed automatically; the clipboard owner must free such handles, typically in response to the {@code WM_DESTROYCLIPBOARD} message
+    int CF_PRIVATEFIRST = 0x0200;
 
     /// Creates a pointer value from an integer resource
     ///

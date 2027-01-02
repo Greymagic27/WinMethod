@@ -1,5 +1,6 @@
 package io.github.greymagic27.win_method.methods;
 
+import io.github.greymagic27.win_method.Win32Exception;
 import io.github.greymagic27.win_method.WinDef.HWND;
 import io.github.greymagic27.win_method.WinDef.LRESULT;
 import io.github.greymagic27.win_method.WinDef.UINT;
@@ -173,8 +174,8 @@ class WindowTest {
         Files.writeString(tempDir.resolve("msftedit.dll"), "not a real dll");
         assertTrue(Kernel32.INSTANCE.SetDllDirectoryW(new LPCWSTR(tempDir.toString())).booleanValue());
         try {
-            IllegalStateException exception = assertThrows(IllegalStateException.class, () -> Window.createWindow(WinUser.Wndproc.defaultWndProc(), "Test", 800, 600, true));
-            assertTrue(exception.getMessage().contains("Failed to load msftedit.dll"));
+            Win32Exception exception = assertThrows(Win32Exception.class, () -> Window.createWindow(WinUser.Wndproc.defaultWndProc(), "Test", 800, 600, true));
+            assertNotEquals(0, exception.getErrorCode());
         } finally {
             Kernel32.INSTANCE.SetDllDirectoryW(null);
         }

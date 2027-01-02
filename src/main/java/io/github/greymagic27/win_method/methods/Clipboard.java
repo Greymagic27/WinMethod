@@ -3,6 +3,7 @@ package io.github.greymagic27.win_method.methods;
 import io.github.greymagic27.win_method.BaseTsd.SIZE_T;
 import io.github.greymagic27.win_method.Memory;
 import io.github.greymagic27.win_method.Pointer;
+import io.github.greymagic27.win_method.Win32Exception;
 import io.github.greymagic27.win_method.WinDef.HGLOBAL;
 import io.github.greymagic27.win_method.WinDef.HWND;
 import io.github.greymagic27.win_method.WinDef.LPVOID;
@@ -20,41 +21,41 @@ public class Clipboard {
 
     }
 
-    public static boolean setData(HWND owner, UINT format, byte @NonNull [] data) {
+    public static void setData(HWND owner, UINT format, byte @NonNull [] data) {
         int size = data.length + (data.length & 1);
         HGLOBAL memory = Kernel32.INSTANCE.GlobalAlloc(new UINT(WinBase.GMEM_MOVEABLE), new SIZE_T(size));
-        if (memory.isNull()) return false;
         boolean transferred = false;
         try {
             LPVOID locked = Kernel32.INSTANCE.GlobalLock(memory);
-            if (locked.isNull()) return false;
+            if (locked.isNull()) throw new Win32Exception();
             Pointer target = sized(locked, size);
             try (Memory source = new Memory(size)) {
                 source.write(0, data, 0, data.length);
                 for (int i = 0; i < size; i += 2) target.setShort(i, source.getShort(i));
             }
             Kernel32.INSTANCE.GlobalUnlock(memory);
-            if (!User32.INSTANCE.OpenClipboard(owner).booleanValue()) return false;
+            if (!User32.INSTANCE.OpenClipboard(owner).booleanValue()) throw new Win32Exception();
             try {
-                transferred = User32.INSTANCE.EmptyClipboard().booleanValue() && !User32.INSTANCE.SetClipboardData(format, memory).isNull();
+                User32.INSTANCE.EmptyClipboard();
+                if (User32.INSTANCE.SetClipboardData(format, memory).isNull()) throw new Win32Exception();
+                transferred = true;
             } finally {
                 User32.INSTANCE.CloseClipboard();
             }
-            return transferred;
         } finally {
             if (!transferred) Kernel32.INSTANCE.GlobalFree(memory);
         }
     }
 
     public static Optional<byte[]> getData(HWND owner, UINT format) {
-        if (!User32.INSTANCE.OpenClipboard(owner).booleanValue()) return Optional.empty();
+        if (!User32.INSTANCE.OpenClipboard(owner).booleanValue()) throw new Win32Exception();
         try {
             HANDLE handle = User32.INSTANCE.GetClipboardData(format);
             if (handle.isNull()) return Optional.empty();
             HGLOBAL memory = new HGLOBAL(handle.segment);
             int size = Math.toIntExact(Kernel32.INSTANCE.GlobalSize(memory).longValue());
             LPVOID locked = Kernel32.INSTANCE.GlobalLock(memory);
-            if (locked.isNull()) return Optional.empty();
+            if (locked.isNull()) throw new Win32Exception();
             try {
                 return Optional.of(sized(locked, size).getByteArray(0, size));
             } finally {
