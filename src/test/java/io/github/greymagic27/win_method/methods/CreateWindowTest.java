@@ -105,6 +105,17 @@ class CreateWindowTest {
     }
 
     @Test
+    void testCreateRichEditWindowWithScrollbars() {
+        Window.reset();
+        Window.createWindow(WinUser.Wndproc.defaultWndProc(), "CreateRichEditWindow", 800, 600, true);
+        HWND richEdit = assertDoesNotThrow(() -> CreateWindow.createRichEditWindow("Test Rich Edit", Window.getCurrentWindow(), 0, 0, 0, 800, 600, true));
+        assertNotNull(richEdit);
+        assertNotEquals(0, richEdit.segment.address());
+        assertEquals(Window.getCurrentWindow().segment.address(), User32.INSTANCE.GetParent(richEdit).segment.address());
+        User32.INSTANCE.DestroyWindow(richEdit);
+    }
+
+    @Test
     void testCreatePopupWindow() {
         HWND popup = assertDoesNotThrow(() -> CreateWindow.createPopupWindow(Window.getClassName(), "Test Popup", Window.getCurrentWindow(), 0, 0, 0, 800, null));
         assertNotNull(popup);
