@@ -10,7 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ClipboardTest {
@@ -33,12 +33,17 @@ class ClipboardTest {
     @Test
     void testSetData() {
         byte[] data = {1, 2, 3, 4, 5, 6, 7, 8};
-        Clipboard.setData(window, format, data);
+        assertTrue(Clipboard.setData(window, format, data));
         byte[] result = Clipboard.getData(window, format).orElseThrow();
         assertArrayEquals(data, Arrays.copyOf(result, data.length));
+    }
+
+    @Test
+    void testSetDataFails() {
         HWND destroyed = CreateWindow.createStaticWindow(null, null, 0, 1, 1, 800, 600);
         user32.DestroyWindow(destroyed);
-        assertThrows(IllegalStateException.class, () -> Clipboard.setData(destroyed, format, data));
+        assertFalse(Clipboard.setData(destroyed, format, new byte[]{1, 2}));
+        assertFalse(Clipboard.setData(window, format, new byte[0]));
     }
 
     @Test
@@ -48,8 +53,15 @@ class ClipboardTest {
         assertTrue(user32.CloseClipboard().booleanValue());
         assertTrue(Clipboard.getData(window, format).isEmpty());
         byte[] data = {5, 6, 7, 8, 9, 10};
-        Clipboard.setData(window, format, data);
+        assertTrue(Clipboard.setData(window, format, data));
         byte[] result = Clipboard.getData(window, format).orElseThrow();
         assertArrayEquals(data, Arrays.copyOf(result, data.length));
+    }
+
+    @Test
+    void testGetDataFails() {
+        HWND destroyed = CreateWindow.createStaticWindow(null, null, 0, 1, 1, 800, 600);
+        user32.DestroyWindow(destroyed);
+        assertTrue(Clipboard.getData(destroyed, format).isEmpty());
     }
 }
