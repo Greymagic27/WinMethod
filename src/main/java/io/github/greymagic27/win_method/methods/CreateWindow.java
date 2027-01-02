@@ -57,7 +57,7 @@ public class CreateWindow {
     /// @param height     The height, in device units, of the static control
     /// @return If the function succeeds, the return value is a handle to the new static control. If the function fails, the return value is NULL
     public static HWND createStaticWindow(String windowName, HWND parent, int id, int x, int y, int width, int height) {
-        return User32.INSTANCE.CreateWindowExW(new DWORD(0), new LPCWSTR("STATIC"), new LPCWSTR(windowName), new DWORD(WinUser.WS_CHILD | WinUser.WS_VISIBLE), x, y, width, height, parent, new HMENU(MemorySegment.ofAddress(id)), null, null);
+        return User32.INSTANCE.CreateWindowExW(new DWORD(0), new LPCWSTR("STATIC"), new LPCWSTR(windowName), new DWORD(parent == null ? WinUser.WS_OVERLAPPED : WinUser.WS_CHILD), x, y, width, height, parent, new HMENU(MemorySegment.ofAddress(id)), null, null);
     }
 
     /// Creates a button child window with the specified name, identifier, position, and dimensions.
